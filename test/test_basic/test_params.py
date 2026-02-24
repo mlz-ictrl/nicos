@@ -475,8 +475,10 @@ def test_ArrayDesc():
     ad = ArrayDesc('arr', (1, 1), '<u4')
     ad2 = ad.copy()
     assert ad != ad2
-    assert ad2.name == ad.name and ad2.shape == ad.shape \
-        and ad2.dtype == ad.dtype and ad2.dimnames == ad.dimnames
+    assert ad2.name == ad.name
+    assert ad2.shape == ad.shape
+    assert ad2.dtype == ad.dtype
+    assert ad2.dimnames == ad.dimnames
 
 
 def test_nonzero():

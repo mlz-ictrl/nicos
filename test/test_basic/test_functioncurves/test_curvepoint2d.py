@@ -65,16 +65,20 @@ def test_logical_operators():
     p3 = CurvePoint2D(ufloat(1, 0.1), ufloat(3, 0.1))
     p4 = CurvePoint2D(ufloat(1, 0.1), ufloat(3, 0.2))
     p5 = CurvePoint2D(ufloat(3, 0.1), ufloat(3, 0.1))
-    assert p1 < p2 and p3 <= p4
-    assert p2 > p1 and p4 >= p3
+    assert p1 < p2
+    assert p3 <= p4
+    assert p2 > p1
+    assert p4 >= p3
     assert p3 == p4
     assert not p3 != p4
     assert not p3 == p5
     assert p3 != p5
     v1, v2, v3 = 1, 2, 3
     assert p1 == v1
-    assert p1 < v2 and p2 <= v2
-    assert v3 > p2 and v3 >= p3
+    assert p1 < v2
+    assert p2 <= v2
+    assert v3 > p2
+    assert v3 >= p3
     assert p3 != v1
 
 
@@ -118,10 +122,12 @@ def test_interpolate():
 def test_interpolate_segments_parallel_to_axes():
     # vertical segment interpolated by y
     p = CurvePoint2D.interpolate((1, 0), (1, 2), y=1)
-    assert p.eq_x(1) and p.eq_y(1)
+    assert p.eq_x(1)
+    assert p.eq_y(1)
     # horizontal segment interpolated by x
     p = CurvePoint2D.interpolate((0, 1), (2, 1), x=1)
-    assert p.eq_x(1) and p.eq_y(1)
+    assert p.eq_x(1)
+    assert p.eq_y(1)
     with pytest.raises(ValueError):
         CurvePoint2D.interpolate((1, 0), (1, 2), x=2)
     with pytest.raises(ValueError):
@@ -130,7 +136,8 @@ def test_interpolate_segments_parallel_to_axes():
 
 def test_interpolate_arguments():
     p = CurvePoint2D.interpolate((0, 0), (2, 2), x=0)
-    assert p.eq_x(0) and p.eq_y(0)
+    assert p.eq_x(0)
+    assert p.eq_y(0)
     with pytest.raises(ValueError):
         CurvePoint2D.interpolate((0, 0), (2, 2), x=0, y=5)
     with pytest.raises(ValueError):
@@ -152,7 +159,9 @@ def test_comparison_with_other_types():
     p = CurvePoint2D(1, 2)
     assert p != None  # pylint: disable=singleton-comparison
     assert p not in [None, 'text']
-    assert p == (1, 2) and p == [1, 2] and p != (2, 2)
+    assert p == (1, 2)
+    assert p == [1, 2]
+    assert p != (2, 2)
     with pytest.raises(TypeError):
         assert p < None
 

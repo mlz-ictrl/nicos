@@ -135,7 +135,8 @@ def test_empty_and_numpy_input():
     assert not Curve2D().x
     assert not Curve2D([]).y
     curve = Curve2D(numpy.array([[1, 2], [3, 4]]))
-    assert curve.x == [1, 3] and curve.y == [2, 4]
+    assert curve.x == [1, 3]
+    assert curve.y == [2, 4]
 
 
 def test_append_point_as_list():
@@ -199,7 +200,8 @@ def test_interpolation_edge_cases():
     # single point curves are constant
     assert Curve2D([(1, 1)]).xvy(2).x.n == 1
     assert Curve2D([(1, 1)]).yvx(2).y.n == 1
-    assert Curve2D().xvy(1) is None and Curve2D().yvx(1) is None
+    assert Curve2D().xvy(1) is None
+    assert Curve2D().yvx(1) is None
     assert Curve2D([(0, 0), (1, 1)]).yvx(math.nan) is None
 
 
@@ -221,7 +223,8 @@ def test_lsm_edge_cases():
     assert (k.n, b.n) == (pytest.approx(1), pytest.approx(0))
     for x, y in (([], []), ([1], [2]), ([1, 1, 1], [1, 2, 3])):
         k, b = lsm(x, y)
-        assert math.isnan(k.n) and math.isnan(b.n)
+        assert math.isnan(k.n)
+        assert math.isnan(b.n)
     assert math.isnan(Curve2D([(1, ufloat(2, 0.1))]).lsm()[0].n)
     # Two points define a line, with propagation when uncertainties is installed.
     x0, x1, y0, y1 = (ufloat(v, 0.1) for v in (0, 1, 0, 1))
@@ -236,10 +239,12 @@ def test_lsm_edge_cases():
     x = [ufloat(i, 0) for i in range(4)]
     y = [ufloat(i + 0.1 * (i % 2), 0.1) for i in range(4)]
     k, b = lsm(x, y)
-    assert k.n == pytest.approx(1.02) and k.s > 0
+    assert k.n == pytest.approx(1.02)
+    assert k.s > 0
     y = [ufloat(i + 0.1 * (i % 2), 0.1 if i != 2 else nan) for i in range(4)]
     k, b = lsm([ufloat(i, nan) for i in range(4)], y)
-    assert k.n == pytest.approx(1.02) and math.isfinite(k.s)
+    assert k.n == pytest.approx(1.02)
+    assert math.isfinite(k.s)
     k, b = lsm(range(4), [ufloat(i, 0) for i in range(4)])
     assert k.n == pytest.approx(1)
 
@@ -250,4 +255,5 @@ def test_lsm_flat_line_with_uncertainties():
     with warnings.catch_warnings():
         warnings.simplefilter('error')
         k, b = lsm(x, y)
-    assert k.n == pytest.approx(0) and b.n == pytest.approx(1)
+    assert k.n == pytest.approx(0)
+    assert b.n == pytest.approx(1)

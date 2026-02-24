@@ -230,7 +230,8 @@ class TestStatus(TestCase):
             mock_method.assert_called_once()
 
         self.device.new_messages_callback([(12345, json.dumps(message_json))])
-        assert len(self.device._started) == 1 and jobid in self.device._started
+        assert len(self.device._started) == 1
+        assert jobid in self.device._started
 
     @pytest.mark.skip(
         reason='functionality removed from filewriter, will be '
@@ -250,7 +251,8 @@ class TestStatus(TestCase):
             mock_method.assert_called_once()
 
         self.device.new_messages_callback([(12345, message_serialised)])
-        assert len(self.device._started) == 1 and jobid in self.device._started
+        assert len(self.device._started) == 1
+        assert jobid in self.device._started
 
     @pytest.mark.skip(
         reason='functionality removed from filewriter, will be '

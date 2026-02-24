@@ -51,7 +51,8 @@ def test_pickle():
                               for i in range(1, 10)])])
     temp = pickle.dumps(curve0)
     curve1 = pickle.loads(temp)
-    assert curve1[0].x == curve0[0].x and curve1[0].y == curve0[0].y
+    assert curve1[0].x == curve0[0].x
+    assert curve1[0].y == curve0[0].y
 
 
 def test_increasing_decreasing():
@@ -87,7 +88,8 @@ def test_copy():
     curves1 = Curves([[(1, 1)]])
     curves2 = Curves(curves1)
     curves2.append(Curve2D([(2, 2)]))
-    assert len(curves1) == 1 and len(curves2) == 2
+    assert len(curves1) == 1
+    assert len(curves2) == 2
 
 
 def test_append_curve_as_list():
@@ -148,13 +150,16 @@ def test_series_to_curves_meta():
 
 def test_mean_edge_cases():
     assert math.isnan(mean([]).n)
-    assert mean([5]).n == 5 and math.isnan(mean([5]).s)
+    assert mean([5]).n == 5
+    assert math.isnan(mean([5]).s)
     assert mean([ufloat(5, 0.2)]).s == pytest.approx(0.2)
     # zero errors are not usable as weights
     m = mean([ufloat(1, 0), ufloat(2, 0.1)])
-    assert m.n == pytest.approx(1.5) and math.isfinite(m.s)
+    assert m.n == pytest.approx(1.5)
+    assert math.isfinite(m.s)
     assert mean([ufloat(1, 0.1), 2.0]).n == pytest.approx(1.5)
     curve = Curve2D([(1, 1), (2, 2)])
     mean_curve = Curves([curve]).mean()
-    assert mean_curve is not curve and mean_curve.y == curve.y
+    assert mean_curve is not curve
+    assert mean_curve.y == curve.y
     assert len(Curves().mean()) == 0

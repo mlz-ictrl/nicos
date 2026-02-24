@@ -329,7 +329,8 @@ class TestKafkaAreaDetectorConsumer:
         assert self.detector._lastmessage == (9012, list(range(5, 35, 7)))
 
     def test_broker_and_topic_are_valid(self):
-        assert self.plugin.broker and self.plugin.topic
+        assert self.plugin.broker
+        assert self.plugin.topic
 
     def test_status_on_empty_broker(self):
         self.PVbroker.put('')
