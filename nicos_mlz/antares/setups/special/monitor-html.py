@@ -15,6 +15,7 @@ _expcolumn = Column(
 )
 
 _huberblock = SetupBlock('huber')
+_sampletable_mk2block = SetupBlock('sample_table_mk2')
 
 _servostarblock = SetupBlock('servostar')
 
@@ -242,6 +243,7 @@ _rightcolumn = Column(
     _sblblock,
     _lblblock,
     _huberblock,
+    _sampletable_mk2block,
     _servostarblock,
     _detector_translationblock,
     _cryomanipulatorblock,
