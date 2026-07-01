@@ -1,1 +1,7 @@
 nicos/exp/proposalpath='data/FRM-II/2020/service'
+nicos/sty_motor/abslimits=(0,580)
+nicos/sty_motor/userlimits=(0,580)
+nicos/stx_motor/abslimits=(0,1010)
+nicos/stx_motor/userlimits=(0,1010)
+nicos/sry_motor/abslimits=(0,360)
+nicos/sry_motor/userlimits=(0,360)

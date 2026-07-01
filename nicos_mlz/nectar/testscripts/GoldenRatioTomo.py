@@ -3,7 +3,7 @@
 
 # test: needs = tango
 # test: needs = astropy
-# test: setups = nectar, servostar, detector
+# test: setups = nectar, detector
 # test: setupcode = SetDetectors(det)
 
 import math

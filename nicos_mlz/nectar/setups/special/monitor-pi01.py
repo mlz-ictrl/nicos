@@ -35,7 +35,7 @@ _translationColumn = Column(
             Field(dev='sry'),
         ),
         ],
-        setups='servostar',
+        setups='sampletable',
     ),
 )
 

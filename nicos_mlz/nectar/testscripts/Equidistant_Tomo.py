@@ -1,8 +1,9 @@
 # pylint: skip-file
 
 # test: needs = tango
+# test: needs = astropy
 # test: subdirs = frm2
-# test: setups = nectar, detector, servostar
+# test: setups = nectar, detector
 # test: setupcode = SetDetectors(det)
 
 """
@@ -10,10 +11,6 @@ Created on Thu Oct 08 08:36:34 2015
 
 @author: Stefan Söllradl
 """
-
-# test: needs = astropy
-# test: setups = nectar, servostar, detector
-# test: setupcode = SetDetectors(det)
 
 NewSample('Test_abc')
 Remark('Collimator 40x50mm')

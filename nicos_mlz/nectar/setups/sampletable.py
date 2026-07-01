@@ -1,6 +1,6 @@
 description = 'Sample manipulation stage'
 
-group = 'optional'
+group = 'lowlevel'
 
 excludes = ['servostar']
 
@@ -13,10 +13,10 @@ devices = dict(
             tangodevice = tango_base + 'stx/mot',
             comtries = 5,
         ),
-        coder = device('nicos.devices.entangle.Sensor',
-            tangodevice = tango_base + 'stx/enc',
-            comtries = 5,
-        ),
+        # coder = device('nicos.devices.entangle.Sensor',
+        #     tangodevice = tango_base + 'stx/enc',
+        #     comtries = 5,
+        # ),
         pollinterval = 5,
         maxage = 12,
         # userlimits = (0, 1010),
@@ -28,10 +28,10 @@ devices = dict(
             tangodevice = tango_base + 'sty/mot',
             comtries = 5,
         ),
-        coder = device('nicos.devices.entangle.Sensor',
-            tangodevice = tango_base + 'sty/enc',
-            comtries = 5,
-        ),
+        # coder = device('nicos.devices.entangle.Sensor',
+        #     tangodevice = tango_base + 'sty/enc',
+        #     comtries = 5,
+        # ),
         pollinterval = 5,
         maxage = 12,
         # userlimits = (0, 580),
