@@ -148,7 +148,7 @@ class KWSImageChannel(ImageChannelMixin, PyTangoDevice, ActiveChannel):
 
     def doReadArray(self, quality):
         shape = self.arraydesc.shape
-        arr = self._dev.GetBlock([0, int(np.product(shape))])
+        arr = self._dev.GetBlock([0, int(np.prod(shape))])
         cts, seconds = arr.sum(), self._attached_timer.read(0)[0]
         rate = calculateRate(self._rate_data, quality, cts, seconds)
         self.readresult = [cts, rate]

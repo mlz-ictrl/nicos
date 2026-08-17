@@ -33,7 +33,7 @@ Marc Janoschek.
 from numpy import absolute, arange, arccos, arcsin, arctan2, array, \
     concatenate, cos, cross, degrees, delete, diag, dot, exp, matrix, pi, \
     radians, real, reshape, sin, sqrt, tan, zeros
-from numpy.linalg import det, eig, inv, norm
+from numpy.linalg import det, eigh, inv, norm
 from numpy.random import randn
 
 
@@ -782,8 +782,8 @@ Resolution Info:
 
     def calcSigma(self):
         # calculates sigmas in system h,k,l (r.l.u) en (meV)
-        # print self.M
-        [E, V] = eig(self.M)
+        # print(self.M)
+        [E, V] = eigh(self.M)
 
         # print 'Eigenvalues'
         # print E
@@ -825,8 +825,8 @@ Resolution Info:
         TT = real(self.S * matrix([h, k, l]).transpose())
         # cos(theta) and sin(theta) are the projections of the Q vector onto
         # the directions V1 and V2
-        cos_theta = float(TT[0, 0] / sqrt(dot(TT.transpose(), TT))[0, 0])
-        sin_theta = float(TT[1, 0] / sqrt(dot(TT.transpose(), TT))[0, 0])
+        cos_theta = float(TT[0, 0].item() / sqrt(dot(TT.transpose(), TT).item()))
+        sin_theta = float(TT[1, 0].item() / sqrt(dot(TT.transpose(), TT).item()))
 
         # ----- Rotation matrix from system of resolution matrix
         # to system defined by V1, V2, V3 => V1,V2 define scattering plane,

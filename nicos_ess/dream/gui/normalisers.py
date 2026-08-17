@@ -43,7 +43,8 @@ class IntegralNormaliser:
         if not np.any(y):
             # if all entries are zero return the original array
             return y
-        integ = np.trapz(y, x)
+        # fall back to Numpy v1 interface if needed:
+        integ = np.trapezoid(y, x) if hasattr(np, "trapezoid") else np.trapz(y, x)
         if integ == 0:
             # Don't normalize if area under curve is zero.
             return y
