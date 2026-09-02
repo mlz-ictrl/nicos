@@ -103,13 +103,13 @@ def test_experiment(session, cleanup, exp):
     exp._setROParam('managerights', dict(disableFileMode=0, disableDirMode=0))
 
     # then, go in proposal mode
-    exp.new(999, 'etitle', 'me <m.e@me.net>', 'you')
+    exp.new(999, 'etitle', 'me <m.e@me.net>', 'you <y.ou@you.org>')
     # check that all properties have been set accordingly
     assert exp.proposal == 'p999'
     assert exp.proptype == 'user'
     assert exp.title == 'etitle'
     assert exp.localcontact == 'me <m.e@me.net>'
-    assert exp.users == 'you'
+    assert exp.users == 'you <y.ou@you.org>'
     assert exp.remark == ''  # pylint: disable=compare-to-empty-string
 
     # check that directories have been created
@@ -227,10 +227,10 @@ def test_update_title(session, exp):
 
 def test_update_localcontact(session, exp):
     assert exp.localcontact == 'R. Esponsible <r.esponsible@frm2.tum.de>'
-    name = 'R. Esponsible'
-    for lc in (name, [{'name': name}], [{'name': name, 'email': None}]):
+    name = 'r.esponsible@frm2.tum.de'
+    for lc in (name, [{'email': name}], [{'email': name, 'name': None}]):
         exp.update(localcontacts=lc)
-        assert exp.localcontact == name
+        assert exp.localcontact == f'<{name}>'
 
     email = 'r.esponsible@frm2.tum.de'
     for lc in (f'{name} <{email}>', [{'name': name, 'email': email}]):

@@ -45,8 +45,8 @@ from nicos.utils import KEYEXPR_NS, TB_CAUSE_MSG, Repeater, allDays, \
     parseConnectionString, parseDuration, parseKeyExpression, \
     readFileCounter, readonlydict, readonlylist, safeName, safeWriteFile, \
     squeeze, tcpSocket, timedRetryOnExcept, tupelize, updateFileCounter
-from nicos.utils.user import combineUsers, splitUsers
 from nicos.utils.timer import Timer
+from nicos.utils.user import combineUsers, extractUser, splitUsers
 
 
 @pytest.fixture
@@ -691,8 +691,8 @@ def test_expandTemplateRecursion(expr, expected, defaulted_keys, missing_keys):
 
 
 def test_split_users():
-    assert splitUsers('') == [{'name': ''}]
-    assert splitUsers('Nico Suser') == [{'name': 'Nico Suser'}]
+    assert splitUsers('') == [{'email': ''}]
+    assert splitUsers('Nico Suser') == [{'email': '', 'name': 'Nico Suser'}]
     assert splitUsers('Nico Suser <nico@suser.org>') == [
         {'email': 'nico@suser.org', 'name': 'Nico Suser'}
     ]
@@ -703,19 +703,19 @@ def test_split_users():
         {'affiliation': 'Home', 'email': 'nico@suser.org', 'name': 'Nico Suser'},
     ]
     assert splitUsers('Nico Suser (Home)') == [
-        {'affiliation': 'Home', 'name': 'Nico Suser'},
+        {'email': '', 'affiliation': 'Home', 'name': 'Nico Suser'},
     ]
     assert splitUsers('Nico Suser <nico@suser.org> (Home);') == [
         {'affiliation': 'Home', 'email': 'nico@suser.org', 'name': 'Nico Suser'},
-        {'name': ''},
+        {'email': ''},
     ]
     assert splitUsers('Nico Suser <nico@suser.org> (Home); A. User ') == [
         {'affiliation': 'Home', 'email': 'nico@suser.org', 'name': 'Nico Suser'},
-        {'name': 'A. User'},
+        {'email': '', 'name': 'A. User'},
     ]
     assert splitUsers('Nico Suser <nico@suser.org> (Home);A. User') == [
         {'affiliation': 'Home', 'email': 'nico@suser.org', 'name': 'Nico Suser'},
-        {'name': 'A. User'},
+        {'email': '', 'name': 'A. User'},
     ]
 
 
@@ -736,3 +736,77 @@ def test_combine_users():
         {'affiliation': 'Home', 'name': 'N. User', 'email': 'nico@suser.org'},
         {'name': 'A. User'},
     ]) == 'N. User <nico@suser.org> (Home); A. User'
+
+
+@pytest.mark.parametrize(('user_str', 'user'), [
+    ('', {'email': ''}),
+    ('john@doe.org', {'email': 'john@doe.org'}),
+    ('john@DOE.org', {'email': 'john@DOE.org'}),
+    ('john@doe.org (affiliation)',
+     {'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    (' john@doe.org (affiliation)',
+     {'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('<john@doe.org>', {'email': 'john@doe.org'}),
+    ('<john@doe.org> ()', {'email': 'john@doe.org'}),
+    ('<john@doe.org>()', {'email': 'john@doe.org'}),
+    ('<john@doe.org> (affiliation)',
+     {'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('<john@doe.org>(affiliation)',
+     {'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('<john@doe.org>(affiliation) ',
+     {'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('()<john@doe.org>', {'email': 'john@doe.org'}),
+    ('() <john@doe.org>', {'email': 'john@doe.org'}),
+    ('() <john@doe.org> ', {'email': 'john@doe.org'}),
+    ('(affiliation) <john@doe.org>',
+     {'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('(affiliation)<john@doe.org>',
+     {'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    (' (affiliation) <john@doe.org>',
+     {'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('John Doe john@doe.org', {'email': 'john@doe.org', 'name': 'John Doe'}),
+    ('John Doe <john@doe.org> affiliation',
+     {'name': 'John Doe affiliation', 'email': 'john@doe.org'}),
+    ('John Doe <john@doe.org> (affiliation)',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('John Doe <john@doe.org> (affiliation (FH))',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation (FH)'}),
+    ('John Doe <john@doe.org> (affiliation (FH) )',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation (FH)'}),
+    ('John Doe(affiliation)<john@doe.org>',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('John Doe (affiliation)<john@doe.org>',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('John Doe (affiliation) <john@doe.org>',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('(affiliation) John Doe <john@doe.org>',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('(affiliation)John Doe <john@doe.org>',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('(affiliation)John Doe<john@doe.org>',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('(affiliation)John <john@doe.org> Doe',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('(affiliation) John <john@doe.org> Doe',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('(affiliation) <john@doe.org> John Doe',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('(affiliation) <john@doe.org>John Doe',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('(affiliation)<john@doe.org>John Doe',
+     {'name': 'John Doe', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('John Doe (master) <john@doe.org> (affiliation)',
+     {'name': 'John Doe (master)', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('John Doe (master <john@doe.org> (affiliation)',
+     {'name': 'John Doe (master', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('John Doe (master <john@doe.org> (affiliation',
+     {'name': 'John Doe (master (affiliation', 'email': 'john@doe.org'}),
+    ('John Doe <<john@doe.org>> (affiliation)',
+     {'name': 'John Doe <>', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('John Doe <john@doe.org>> (affiliation)',
+     {'name': 'John Doe >', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+    ('John Doe <john@doe.org (affiliation)',
+     {'name': 'John Doe <', 'email': 'john@doe.org', 'affiliation': 'affiliation'}),
+])
+def test_extract_user(user_str, user):
+    assert extractUser(user_str) == user

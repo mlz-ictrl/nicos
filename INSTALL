@@ -119,7 +119,7 @@ where 'distro' stands for:
 * Basic system::
 
      apt-get install python3-{dev,zmq,numpy,scipy,psutil,rsa,systemd,tomlkit} gnuplot
-     apt-get install python3-{keyring,keyrings.alt,html2text}
+     apt-get install python3-{keyring,keyrings.alt,html2text,regex}
      apt-get install python3-{lttb,nicos-pyctl,nicos-quickyaml}
 
 * Optional components::

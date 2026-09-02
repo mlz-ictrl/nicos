@@ -9,3 +9,4 @@ psutil>=2.0
 html2text>=3.200.3
 lttb>=0.2.2
 tomlkit>=0.8.0
+regex
