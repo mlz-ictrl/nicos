@@ -161,7 +161,7 @@ def devIter(devices, baseclass=None, onlydevs=True, allwaiters=False):
                 yield dev if onlydevs else (devname, dev)
 
 
-def multiStatus(devices, maxage=None):
+def multiStatus(devices, maxage=None, statefilter=None):
     """Combine the status of multiple devices to form a single status value.
 
     This is called in the default `doStatus` method of "superdevices" that
@@ -171,8 +171,10 @@ def multiStatus(devices, maxage=None):
     (i.e. if all devices are `OK`, it will be `OK`, if one is `BUSY`, it will
     be `BUSY`, but if one is `ERROR`, it will be `ERROR`).
 
-    The resulting state text is a combination of the status texts of all
-    devices.
+    The resulting state text combines all non-empty device status texts
+    by default. If *statefilter* is given, include only texts from devices
+    whose state is greater than it. Use `status.OK` to include only states
+    above `OK`.
     """
     from nicos.core.device import Readable
 
@@ -181,10 +183,11 @@ def multiStatus(devices, maxage=None):
     retstate = 0
     for devname, dev in devIter(devices, Readable, onlydevs=False):
         state, text = dev.status(maxage)
-        if '=' in text:
-            rettext.append('%s=(%s)' % (devname, text))
-        elif text:
-            rettext.append('%s=%s' % (devname, text))
+        if statefilter is None or state > statefilter:
+            if '=' in text:
+                rettext.append('%s=(%s)' % (devname, text))
+            elif text:
+                rettext.append('%s=%s' % (devname, text))
         retstate = max(retstate, state)
     if retstate > 0:
         return retstate, ', '.join(rettext)

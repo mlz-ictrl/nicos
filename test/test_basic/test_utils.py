@@ -30,11 +30,14 @@ import socket
 import sys
 from datetime import timedelta
 from time import mktime, monotonic, sleep
+from unittest.mock import Mock
 
 import pytest
 
+from nicos.core import Readable, status
 from nicos.core.errors import NicosError
 from nicos.core.sessions.utils import SimClock
+from nicos.core.utils import multiStatus
 from nicos.utils import KEYEXPR_NS, TB_CAUSE_MSG, Repeater, allDays, \
     bitDescription, checkSetupSpec, chunks, closeSocket, comparestrings, \
     expandTemplate, formatDuration, formatExtendedFrame, formatExtendedStack, \
@@ -44,6 +47,48 @@ from nicos.utils import KEYEXPR_NS, TB_CAUSE_MSG, Repeater, allDays, \
     squeeze, tcpSocket, timedRetryOnExcept, tupelize, updateFileCounter
 from nicos.utils.user import combineUsers, splitUsers
 from nicos.utils.timer import Timer
+
+
+@pytest.fixture
+def status_devices():
+    devices = {}
+    for name, state, text in (
+        ('guide', status.OK, 'aligned'),
+        ('motor', status.BUSY, 'target=10'),
+        ('sensor', status.WARN, 'low signal'),
+        ('idle', status.OK, ''),
+        ('raw', 0, 'raw state'),
+    ):
+        device = Mock(spec=Readable)
+        device.status.return_value = (state, text)
+        devices[name] = device
+    return devices
+
+
+def test_multiStatus_default_filter(status_devices):
+    assert multiStatus(status_devices, maxage=10) == (
+        status.BUSY,
+        'guide=aligned, motor=(target=10), sensor=low signal, raw=raw state',
+    )
+    for device in status_devices.values():
+        device.status.assert_called_once_with(10)
+
+
+@pytest.mark.parametrize(('statefilter', 'expected_text'), [
+    (0, 'guide=aligned, motor=(target=10), sensor=low signal'),
+    (status.OK, 'motor=(target=10), sensor=low signal'),
+    (status.WARN, 'motor=(target=10)'),
+    (status.BUSY, ''),
+])
+def test_multiStatus_explicit_filter(status_devices, statefilter, expected_text):
+    assert multiStatus(status_devices, statefilter=statefilter) == (
+        status.BUSY, expected_text)
+
+
+def test_multiStatus_no_devices():
+    state, text = multiStatus({})
+    assert state == status.UNKNOWN
+    assert text.startswith('no status could be determined')
 
 
 def test_lazy_property():
