@@ -15,7 +15,7 @@ modules = [
 ]
 
 devices = dict(
-    Exp = device('nicos_sinq.devices.experiment.Experiment',
+    Exp = device('nicos_sinq.devices.experiment.SinqExperiment',
         description = 'experiment object',
         dataroot = configdata('config.DATA_PATH'),
         sample = 'Sample',
