@@ -85,6 +85,29 @@ def test_basic(session, setup):
         killSubprocess(cache)
 
 
+def test_no_store_not_retained_in_memory_history(session):
+    cache = startCache(alt_cache_addr, 'cache_mem_hist')
+    try:
+        cc = session.cache
+        time0 = time()
+        stored_values = [f'stored-{i}' for i in range(50)]
+        for i, value in enumerate(stored_values):
+            cc.put('nostore_history_test', 'value', value, time0 + i * 0.01)
+        cc.flush()
+        cc.put('nostore_history_test', 'value', 'transient', time0 + 1,
+               flag=FLAG_NO_STORE)
+        cc.flush()
+
+        current = cc.get_explicit('nostore_history_test', 'value')[2]
+        history = cc.history('nostore_history_test', 'value', time0 - 1,
+                             time0 + 2)
+
+        assert current == 'transient'
+        assert [value for _, value in history] == stored_values
+    finally:
+        killSubprocess(cache)
+
+
 @pytest.mark.parametrize('setup', all_setups())
 def test_restart(session, setup):
     if setup == 'cache_kafka':

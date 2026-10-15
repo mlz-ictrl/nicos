@@ -26,7 +26,6 @@ from collections import deque
 
 from nicos.core import Param, intrange
 from nicos.services.cache.database.base import CacheDatabase
-from nicos.services.cache.entry import CacheEntry
 
 
 class MemoryCacheDatabase(CacheDatabase):
@@ -78,17 +77,32 @@ class MemoryCacheDatabaseWithHistory(MemoryCacheDatabase):
                             type=intrange(0, 100), default=10, settable=False),
     }
 
+    def doInit(self, mode):
+        MemoryCacheDatabase.doInit(self, mode)
+        self._current = {}
+
+    def getEntry(self, dbkey):
+        with self._db_lock:
+            return self._current.get(dbkey)
+
+    def iterEntries(self):
+        with self._db_lock:
+            yield from self._current.items()
+
     def updateEntries(self, categories, subkey, no_store, entry):
         real_update = True
         with self._db_lock:
             for cat in categories:
-                queue = deque([CacheEntry(None, None, None)], self.maxentries)
-                entries = self._db.setdefault((cat, subkey), queue)
-                lastent = entries[-1]
-                if lastent.value == entry.value and not lastent.ttl:
+                dbkey = (cat, subkey)
+                entries = self._db.setdefault(
+                    dbkey, deque(maxlen=self.maxentries))
+                current = self._current.get(dbkey)
+                if current and current.value == entry.value and not current.ttl:
                     # not a real update
                     real_update = False
-                entries.append(entry)
+                self._current[dbkey] = entry
+                if not no_store:
+                    entries.append(entry)
         return real_update
 
     def queryHistory(self, dbkey, fromtime, totime, interval):
@@ -97,8 +111,7 @@ class MemoryCacheDatabaseWithHistory(MemoryCacheDatabase):
         # return the first value before the range too
         last_before = None
         try:
-            entries = self._db[dbkey]
-            for entry in entries:
+            for entry in self._db.get(dbkey, ()):
                 if fromtime <= entry.time <= totime:
                     if not inrange and last_before:
                         yield last_before
