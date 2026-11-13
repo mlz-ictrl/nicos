@@ -44,7 +44,7 @@ from nicos.utils import findResource
 from nicos.guisupport.qt import QObject, QEvent, QPlainTextEdit, QDialog, \
     QFileDialog, Qt, QVBoxLayout, QPushButton, QSyntaxHighlighter, \
     QTextCharFormat, QColor, QFont, QTextBrowser, QTextEdit, QByteArray, \
-    QSvgWidget, pyqtSlot, pyqtSignal, QThread, QSizePolicy, QSize, QSplitter
+    QSvgWidget, pyqtSlot, QSizePolicy, QSize, QSplitter
 from nicos.utils import LOCALE_ENCODING
 
 DEFAULT_SHAPE = 'None'
@@ -96,6 +96,13 @@ class SampleViewer(QSvgWidget):
         self.renderer().load(QByteArray(svg.encode("utf-8")))
         self.renderer().setAspectRatioMode(Qt.AspectRatioMode.KeepAspectRatio)
 
+    def resolve_layer_name(self, layer: 'ml.Layer'):
+        if layer.original_name:
+            return layer.original_name
+        if isinstance(layer.material, (ml.Material, ml.Composit)) and layer.material.original_name:
+            return layer.material.original_name
+        return ""
+
     def build_substack(self, pos, height, indent, items):
         svg_inside = ""
         for item in items:
@@ -105,7 +112,7 @@ class SampleViewer(QSvgWidget):
                 <rect width="{width}" height="18" x="{indent + 5}"
                 y="{pos + 1}" rx="2" ry="2" fill="#cccccc" />
                 <text x="{indent + 10}" y="{pos + 8}" fill="black"
-                font-size="4">Layer {item.original_name or ''}</text>
+                font-size="4">{self.resolve_layer_name(item)}</text>
                 <text x="{indent + 20}" y="{pos + 13}" fill="black"
                 font-size="3">
                 thickness={item.thickness.magnitude} {item.thickness.unit}
@@ -300,95 +307,6 @@ class YamlHighlighter(QSyntaxHighlighter):
                 self.setFormat(start, end - start, fmt)
 
 
-class HistoryWorker(QObject):
-    finished = pyqtSignal(dict)
-    error = pyqtSignal(str)
-
-    def __init__(self, client):
-        super().__init__()
-        self.client = client
-
-    def run(self):
-
-        def get_model_and_geometry(modelHistoryDict: dict, sample_name: str, timestamp: float):
-            modelHistoryDict[sample_name] = dict()
-
-            # Evaluate the last ten seconds
-            starttime = timestamp - 10
-            stoptime = timestamp
-
-            # Get last entry
-            orsomodel_yaml = None
-            for orsomodel_yaml in iter(self.client.ask(
-                'gethistory', 'sample/orsomodel_yaml', starttime, stoptime, 1, default=[]
-            )):
-                pass
-            geometry = None
-            for geometry in iter(self.client.ask(
-                'gethistory', 'sample/geometry', starttime, stoptime, 1, default=[]
-            )):
-                pass
-
-            # orsomodel_yaml and geometry are either None or a tuple
-            # (timestamp, model). We just care for the model, hence we
-            # read out the first tuple entry (zeroth is timestamp).
-            if orsomodel_yaml is not None:
-                modelHistoryDict[sample_name]['orsomodel_yaml'] = orsomodel_yaml[1]
-
-            if geometry is not None:
-                modelHistoryDict[sample_name]['geometry'] = geometry[1]
-
-        try:
-            from time import time as currenttime
-
-            modelHistoryDict = {}
-
-            # What is the current proposal ID?
-            current_prop_id = self.client.eval('session.experiment.proposal', '')
-
-            # Stores the name of the previous sample whose proposal ID matched
-            # the current one
-            prev_valid_sample_name = None
-
-            # Current time
-            now = currenttime()
-
-            # Iterate through sample history. If the proposal ID at the
-            # timestamp of a new sample matches the current one, the sample name
-            # is stored. Then, when the timestamp of the next sample name is
-            # found, we look slightly into the past (last 10 seconds before new
-            # sample name was set) and take the latest model and geometry data
-            # we can find. This way, we make sure that the history represents
-            # the latest state of the model (i.e. before a new one was created).
-            for (timestamp, samplename) in self.client.ask(
-                'gethistory', 'sample/samplename', 0, now, 1, default=[]
-            ):
-                if not samplename:
-                    continue
-
-                # Get proposal ID at timestamp
-                proposal_id = next(iter(self.client.ask(
-                    'gethistory', 'Exp/proposal', timestamp, timestamp, 1, default=[]
-                )), None)
-
-                if prev_valid_sample_name:
-                    get_model_and_geometry(modelHistoryDict, prev_valid_sample_name, timestamp)
-
-                # Does the proposal ID at timestamp match the current proposal id?
-                if proposal_id and proposal_id[1] == current_prop_id:
-                    prev_valid_sample_name = samplename
-                else:
-                    prev_valid_sample_name = None
-
-            # For the last sample name, just perform the same procedure, using current tim
-            if prev_valid_sample_name:
-                get_model_and_geometry(modelHistoryDict, prev_valid_sample_name, now)
-
-            self.finished.emit(modelHistoryDict)
-
-        except Exception as e:
-            self.error.emit(str(e))
-
 class SamplePanel(Panel):
 
     def __init__(self, parent, client, options):
@@ -399,14 +317,9 @@ class SamplePanel(Panel):
 
         self.filter = TabFilter()
         self.modelEditor = QTextEdit()
-        self.modelEditor.setPlainText('stack:')
         self.modelEditor.installEventFilter(self.filter)
         self.modelEditor.textChanged.connect(self.on_text_changed)
-        self.modelEditor.setSizePolicy(QSizePolicy.Policy.Expanding,
-                                       QSizePolicy.Policy.Expanding)
-
-        # At the start, no thread is running
-        self._historyThread = None
+        self.modelEditor.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
         # Keep the highlighter alive
         self.highlighter = YamlHighlighter(self.modelEditor.document())
@@ -415,13 +328,11 @@ class SamplePanel(Panel):
         if orsopy:
             splitter = QSplitter(Qt.Orientation.Horizontal)
             splitter.addWidget(self.modelEditor)
-            splitter.setSizePolicy(QSizePolicy.Policy.Expanding,
-                                   QSizePolicy.Policy.Expanding)
+            splitter.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
 
             viewer = SampleViewer()
             viewer.setObjectName("modelViewer")
-            viewer.setSizePolicy(QSizePolicy.Policy.Expanding,
-                                 QSizePolicy.Policy.Expanding)
+            viewer.setSizePolicy(QSizePolicy.Policy.Expanding, QSizePolicy.Policy.Expanding)
             viewer.setMinimumSize(100, 100)
             self.modelViewer = viewer
             splitter.addWidget(viewer)
@@ -431,22 +342,9 @@ class SamplePanel(Panel):
         else:
             self.modelShowLayout.addWidget(self.modelEditor)
 
-        self.modelHistory.currentItemChanged.connect(self.on_item_changed)
-
-        # This dict stores sample names as keys and the orsomodel (yaml-string)
-        # as item
-        self.modelHistoryDict = {}
-        self.client.connected.connect(self.on_connected)
-        self.reset()
-
         # Destroy the help window, if it exist
         self.help = None # Placeholder for help window
         self.destroyed.connect(self.on_destroyed)
-
-        # TODO: The history doesn't work properly, hidden until it has been fixed
-        # self.modelHistoryLabel.setVisible(False)
-        # self.modelHistory.setVisible(False)
-        # self.updateHistory.setVisible(False)
 
         # If the orsomodel has been evaluated successfully by orsopy, this
         # member variable holds a reference to it
@@ -457,21 +355,21 @@ class SamplePanel(Panel):
         self.on_tab_activated()
 
     def on_tab_activated(self):
+
         # Read the model from the sample and populate the fields
-        self.sampleName.setText(self.client.eval('session.experiment.sample.samplename', ''))
+        self.sampleName.setText(self.client.eval('Exp.sample.samplename', ''))
 
         # Update the geometry entries
-        self.update_geometry(self.client.eval('session.experiment.sample.geometry', {}))
+        self.update_geometry(self.client.eval('Exp.sample.geometry', {}))
 
-        # Update the model
-        yamlstr = self.client.eval('session.experiment.sample.orsomodel_yaml', DEFAULT_MODEL)
-        self.modelEditor.setText(yamlstr.replace('null', ''))
+        # Update the model, if none exists
+        if not self.modelEditor.toPlainText().strip():
 
-        # Visualize it, if possible
+            yamlstr = self.client.eval('Exp.sample.orsomodel_yaml', DEFAULT_MODEL)
+            self.modelEditor.setText(yamlstr.replace('null', ''))
+
+        # Visualize the model, if possible
         self.on_visualizeModel_clicked()
-
-        # Deselect the history entry
-        self.modelHistory.selectionModel().clear()
 
     def update_geometry(self, geometry):
         if not geometry:
@@ -495,9 +393,6 @@ class SamplePanel(Panel):
             self.ySize.setText(size_y)
         else:
             self.ySize.setText('')
-
-    def on_connected(self):
-        self.on_updateHistory_clicked()
 
     @pyqtSlot()
     def on_openModel_clicked(self):
@@ -543,66 +438,9 @@ class SamplePanel(Panel):
             self.showError('Writing file failed: %s' % err)
             return False
 
-    def reset(self):
-        self.modelEditor.setText(DEFAULT_MODEL)
-        self.update_geometry(None)
-
     @pyqtSlot()
     def on_clearModel_clicked(self):
         self.modelEditor.setText(DEFAULT_MODEL)
-
-    @pyqtSlot()
-    def on_updateHistory_clicked(self):
-
-        # Don't start a thread if another one is already running!
-        if self._historyThread:
-            return
-
-        # Disable the button to indicate that the history is currently being
-        # updated
-        self.updateHistory.setEnabled(False)
-
-        # Use a unique attribute name to store the QThread
-        self._historyThread = QThread(self)
-        self._historyWorker = HistoryWorker(self.client)
-        self._historyWorker.moveToThread(self._historyThread)
-
-        # Start work
-        self._historyThread.started.connect(self._historyWorker.run)
-
-        # Handle results
-        self._historyWorker.finished.connect(self.on_history_ready)
-        self._historyWorker.error.connect(self.showError)
-
-        # Cleanup after finished
-        self._historyWorker.finished.connect(self._historyThread.quit)
-        self._historyWorker.finished.connect(self._historyWorker.deleteLater)
-        self._historyThread.finished.connect(self._historyThread.deleteLater)
-
-        # Start the thread
-        self._historyThread.start()
-
-    def on_history_ready(self, modelHistoryDict):
-        self.modelHistoryDict = modelHistoryDict
-        self.modelHistory.clear()
-        self.modelHistory.addItems(self.modelHistoryDict.keys())
-
-        # Re-enable the button, since the history has been updated
-        self.updateHistory.setEnabled(True)
-
-        self._historyThread = None
-
-    def on_item_changed(self, current, _):
-        if current:
-            self.sampleName.setText(current.text())
-            if entry := self.modelHistoryDict.get(current.text(), None):
-                if model := entry.get('orsomodel_yaml', None):
-                    self.modelEditor.setText(model.replace('null', ''))
-                else:
-                    self.modelEditor.setText(DEFAULT_MODEL)
-                self.update_geometry(entry.get('geometry', None))
-            else:
-                self.reset()
 
     @pyqtSlot()
     def on_modelHelp_clicked(self):
@@ -625,13 +463,31 @@ class SamplePanel(Panel):
 
     @pyqtSlot()
     def on_applyModel_clicked(self):
-        self.client.run('session.experiment.sample.samplename = %r' % self.sampleName.text())
-        self.client.run("session.experiment.sample.geometry = {'shape': %r, 'size_x': %r," \
+        def make_valid_filename(name):
+            name = re.sub(r'[<>:"/\\|?*\x00-\x1f]', '_', name)
+            name = name.strip(' .')
+            return name or 'untitled'
+
+        self.client.run('Exp.sample.samplename = %r' % self.sampleName.text())
+        self.client.run("Exp.sample.geometry = {'shape': %r, 'size_x': %r," \
                         "'size_y': %r, 'unit': %r}" % (self.modelShape.currentText(),
                         self.xSize.text(), self.ySize.text(), self.xUnit.text()))
-        self.client.run('session.experiment.sample.orsomodel = %r' %
+        self.client.run('Exp.sample.orsomodel = %r' %
                         dict(yaml.safe_load(self.modelEditor.toPlainText())))
-        self.on_updateHistory_clicked()
+
+        # Save the model
+        modeldir = self.client.eval('session.experiment.scriptpath', '')
+        if not os.path.isdir(modeldir):
+            modeldir = os.path.expanduser('~')
+
+        filename = make_valid_filename(self.sampleName.text())
+        full_filepath = os.path.join(modeldir, f'{filename}.yaml')
+
+        try:
+            with open(full_filepath, 'w', encoding=LOCALE_ENCODING) as f:
+                f.write(self.modelEditor.toPlainText())
+        except Exception as err:
+            self.showError('Writing file failed: %s' % err)
 
     def on_text_changed(self):
         if orsopy:
