@@ -802,16 +802,22 @@ class CacheClient(BaseCacheClient):
                 ret.append((float(time), cache_load(value)))
         return ret
 
-    def query_db(self, query):
+    def query_db(self, query, with_timestamp=False):
+        """Return matching items of the local cache.
+
+        *query* is either a key prefix or a collection of full keys.  The
+        result consists of ``(key, value)`` tuples, or of
+        ``(key, value, timestamp)`` tuples if *with_timestamp* is true.
+        """
         with self._dblock:
-            # pylint: disable=consider-using-dict-items
             if isinstance(query, str):
-                return [(k, self._db[k][0])
-                        for k in self._db if k.startswith(query)]
+                keys = [k for k in self._db if k.startswith(query)]
             else:
                 query = set(query)
-                return [(k, self._db[k][0]) for k in self._db if k in query]
-            # pylint: enable=consider-using-dict-items
+                keys = [k for k in self._db if k in query]
+            if with_timestamp:
+                return [(k, *self._db[k]) for k in keys]
+            return [(k, self._db[k][0]) for k in keys]
 
 
 class DaemonCacheClient(CacheClient):

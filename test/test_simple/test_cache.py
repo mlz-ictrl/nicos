@@ -25,7 +25,7 @@
 
 """Tests for the cache."""
 
-from time import sleep
+from time import sleep, time
 
 import pytest
 
@@ -60,6 +60,17 @@ class TestCache:
 
         assert cachedval_local == testval
         assert cachedval[2] == testval
+
+    def test_query_db_with_timestamp(self, session):
+        cc = session.cache
+        stamp = time() - 2
+        device = 'testcache/ts-%d' % int(time() * 1000000)
+        cc.put(device, 'value', 12.5, time=stamp, ttl=30)
+        cc.flush()
+
+        assert cc.query_db(device + '/') == [(device + '/value', 12.5)]
+        assert cc.query_db([device + '/value'], with_timestamp=True) == \
+            [(device + '/value', 12.5, stamp)]
 
     def test_delete(self, session):
         cc = session.cache
