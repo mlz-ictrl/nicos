@@ -12,10 +12,6 @@ sysconfig = dict(
     ],
 )
 
-includes = [
-    'shutter',
-]
-
 devices = dict(
     timer = device('nicos.devices.entangle.TimerChannel',
         description = 'timer for detector',
@@ -40,14 +36,11 @@ devices = dict(
         abslimits = (50, 400),
         requires = {'level': 'admin'},
     ),
-    det = device('nicos.devices.generic.GatedDetector',
+    det = device('nicos.devices.generic.Detector',
         description = 'Merge detector infos',
         timers = ['timer'],
         images = ['image'],
         counters = ['roi1', 'roi2'],
-        gates = ['t_shutter'],
-        enablevalues = ['open'],
-        disablevalues = ['closed'],
         postprocess = [
             ('roi1', 'image'),
             ('roi2', 'image'),
