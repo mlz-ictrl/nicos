@@ -25,6 +25,7 @@ import ast
 import asyncio
 import csv
 import threading
+from contextlib import closing
 from datetime import datetime, timedelta, timezone
 
 from influxdb_client import BucketRetentionRules, InfluxDBClient, Point
@@ -223,23 +224,21 @@ class InfluxDB2Wrapper:
             self._write(self._bucket, self._update_queue)
             self._update_queue = []
 
-    def writeLastValues(self, recent):
-        bucket_id = \
-            self._client.buckets_api().find_bucket_by_name(self._bucket_latest)
-        if bucket_id:
-            self._client.buckets_api().delete_bucket(bucket_id)
+    def writeLastValues(self, entries):
+        with closing(entries):
+            points = [
+                Point(measurement)
+                .time(datetime.fromtimestamp(entry.time, tz=timezone.utc))
+                .field(field, entry.value)
+                .tag('expired', entry.expired)
+                for (measurement, field), entry in entries
+            ]
 
-        points = []
-        for measurement, (_, _, db) in recent.items():
-            for field, entry in db.items():
-                points.append(
-                    Point(measurement)
-                    .time(datetime.fromtimestamp(entry.time, tz=timezone.utc))
-                    .field(field, entry.value)
-                    .tag('expired', entry.expired)
-                )
-        if self._bucket_latest not in self.getBucketNames():
-            self.addNewBucket(self._bucket_latest)
+        buckets_api = self._client.buckets_api()
+        bucket = buckets_api.find_bucket_by_name(self._bucket_latest)
+        if bucket is not None:
+            buckets_api.delete_bucket(bucket)
+        self.addNewBucket(self._bucket_latest)
         self._write(self._bucket_latest, points)
         # signing
         self._write(self._bucket_latest, Point('signing')
@@ -314,6 +313,7 @@ class InfluxDB2CacheDatabase(CacheDatabase):
     def doInit(self, mode):
         self._recent = {}
         self._recent_lock = threading.Lock()
+        self._snapshot_lock = threading.Lock()
         CacheDatabase.doInit(self, mode)
         token = self.apitoken.lookup('InfluxDB2 API token missing in keyring')
         self._client = InfluxDB2Wrapper(self.url, token, self.org, self.bucket,
@@ -339,8 +339,11 @@ class InfluxDB2CacheDatabase(CacheDatabase):
                     self._recent[category] = [None, threading.Lock(), db]
 
     def doShutdown(self):
-        self._client.writeLastValues(self._recent)
-        self._client.disconnect()
+        with self._snapshot_lock:
+            try:
+                self._client.writeLastValues(self.iterEntries())
+            finally:
+                self._client.disconnect()
 
     def getEntry(self, dbkey):
         category, subkey = dbkey
@@ -352,15 +355,27 @@ class InfluxDB2CacheDatabase(CacheDatabase):
             return db.get(subkey)
 
     def iterEntries(self):
-        for cat, (_, lock, db) in list(self._recent.items()):
+        with self._recent_lock:
+            recent = list(self._recent.items())
+        for cat, (_, lock, db) in recent:
             with lock:
                 for subkey, entry in db.items():
                     yield (cat, subkey), entry
 
     def updateEntries(self, categories, subkey, no_store, entry):
-        if entry.time - self._time > 86400:
-            self._client.writeLastValues(self._recent)
-            self._time = entry.time
+        # Other cache workers can continue handling updates during a refresh.
+        # pylint: disable=consider-using-with
+        if entry.time - self._time > 86400 and \
+                self._snapshot_lock.acquire(blocking=False):
+            try:
+                if entry.time - self._time > 86400:
+                    self._time = entry.time
+                    self._client.writeLastValues(self.iterEntries())
+            except Exception:
+                self.log.warning('failed to write InfluxDB latest-values snapshot',
+                                 exc=1)
+            finally:
+                self._snapshot_lock.release()
 
         real_update = True
         for cat in categories:
