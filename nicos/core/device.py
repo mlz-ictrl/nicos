@@ -576,7 +576,8 @@ class Device(metaclass=DeviceMeta):
                         elif prefercache:
                             self.log.warning(
                                 "value of '%s' from cache (%s) differs from "
-                                'configured value (%s), using cached',
+                                'configured value (%s), using cached, please '
+                                'update the setup file to make it persistent',
                                 param, valuestr, cfgvstr)
                         else:
                             self.log.warning(
