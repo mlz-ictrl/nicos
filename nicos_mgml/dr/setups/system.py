@@ -64,4 +64,6 @@ devices = dict(
 )
 
 startupcode = '''
+printinfo("============================================================")
+printinfo("Welcome to the NICOS DR control.")
 '''

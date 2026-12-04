@@ -62,4 +62,6 @@ if not Exp.proposal and Exp._mode != SIMULATION:
         SetMode('master')
     except Exception:
         pass
+printinfo("============================================================")
+printinfo("Welcome to the NICOS SMARACT control.")
 '''

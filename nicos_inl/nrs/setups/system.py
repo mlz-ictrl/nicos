@@ -56,3 +56,8 @@ devices = dict(
         minfree = 500,
     ),
 )
+
+startupcode = '''
+printinfo("============================================================")
+printinfo("Welcome to the NICOS at NRS.")
+'''

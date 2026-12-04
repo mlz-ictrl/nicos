@@ -46,3 +46,8 @@ devices = dict(
         minfree = 5,
     ),
 )
+
+startupcode = '''
+printinfo("============================================================")
+printinfo("Welcome to the NICOS Master control.")
+'''

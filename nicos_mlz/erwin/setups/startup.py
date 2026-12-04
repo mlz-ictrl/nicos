@@ -1,11 +1,7 @@
-description = 'NICOS demo startup setup'
+description = 'NICOS startup setup'
 group = 'lowlevel'
 
-# startupcode = '''
-# printinfo("============================================================")
-# printinfo("Welcome to the NICOS demo.")
-# printinfo("Run one of the following commands to set up either a triple-axis")
-# printinfo("or a SANS demo setup:")
-# printinfo("  > NewSetup('tas')")
-# printinfo("  > NewSetup('sans')")
-# '''
+# The startup setup is loaded first thing on NICOS session startup.  It should
+# usually stay empty.  In particular, it should not include any other setups
+# without good reason, so that on startup the previous master setups are loaded
+# automatically.
