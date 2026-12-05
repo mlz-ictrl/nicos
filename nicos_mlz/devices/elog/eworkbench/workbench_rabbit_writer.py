@@ -102,7 +102,7 @@ class Handler(BaseHandler):
             password=password,
             static_queue=self.static_queue)
 
-        self.log.info('workbench_writer: handle init')
+        self.log.debug('workbench_writer: handle init')
 
     @property
     def _eln_enabled(self):
@@ -110,11 +110,11 @@ class Handler(BaseHandler):
 
     def doShutdown(self):
         self._rabbit_producer.close()
-        self.log.info('workbench_writer: handler close')
+        self.log.debug('workbench_writer: handler close')
 
     def handle_hidden(self, time, data):
         BaseHandler.handle_hidden(self, time, data)
-        self.log.info('workbench_writer: handle hidden')
+        self.log.debug('workbench_writer: handle hidden')
 
         # the switch logic is applied here
         self._hidden = data
@@ -132,7 +132,7 @@ class Handler(BaseHandler):
 
     def handle_directory(self, time, data):
         BaseHandler.handle_directory(self, time, data)
-        self.log.info('workbench_writer: handle directory')
+        self.log.debug('workbench_writer: handle directory')
 
         if not self._instr:
             self._instr = 'NICOS'
@@ -153,7 +153,7 @@ class Handler(BaseHandler):
 
     def handle_newexperiment(self, time, data):
         BaseHandler.handle_newexperiment(self, time, data)
-        self.log.info('workbench_writer: handle newexperiment')
+        self.log.debug('workbench_writer: handle newexperiment')
 
         headers = self._make_headers(subject='NewExperiment',
                                      line_count=3,
@@ -169,7 +169,7 @@ class Handler(BaseHandler):
                                           f'{self._localcontact}'))
 
     def handle_setup(self, time, setupnames):
-        self.log.info('workbench_writer: handle setup')
+        self.log.debug('workbench_writer: handle setup')
 
         wb_text = wb_format(
             f'Setup Components:  {escape(", ".join(setupnames))}')
@@ -183,7 +183,7 @@ class Handler(BaseHandler):
         self._rabbit_producer.produce(headers=headers, message=wb_text)
 
     def handle_entry(self, time, data):
-        self.log.info('workbench_writer: handle entry')
+        self.log.debug('workbench_writer: handle entry')
 
         headers = self._make_headers(subject='Entry',
                                      line_count=1 + escape(data).count('\n'),
@@ -193,7 +193,7 @@ class Handler(BaseHandler):
                                       message=wb_format(f'{data}'))
 
     def handle_remark(self, time, remark):
-        self.log.info('workbench_writer: handle remark')
+        self.log.debug('workbench_writer: handle remark')
 
         headers = self._make_headers(subject='Remark',
                                      line_count=1,
@@ -203,7 +203,7 @@ class Handler(BaseHandler):
                                       message=wb_format(f'{remark}'))
 
     def handle_scriptend(self, time, script):
-        self.log.info('workbench_writer: handle scriptend')
+        self.log.debug('workbench_writer: handle scriptend')
 
         headers = self._make_headers(subject='Scriptend',
                                      line_count=1,
@@ -213,7 +213,7 @@ class Handler(BaseHandler):
                                       message=wb_format(f'{escape(script)}'))
 
     def handle_scriptbegin(self, time, script):
-        self.log.info('workbench_writer: handle scriptbegin')
+        self.log.debug('workbench_writer: handle scriptbegin')
 
         headers = self._make_headers(subject='Scriptbegin',
                                      line_count=1,
@@ -223,7 +223,7 @@ class Handler(BaseHandler):
                                       message=wb_format(f'{escape(script)}'))
 
     def handle_sample(self, time, sample):
-        self.log.info('workbench_writer: handle sample')
+        self.log.debug('workbench_writer: handle sample')
 
         headers = self._make_headers(subject='Sample',
                                      line_count=1,
@@ -236,7 +236,7 @@ class Handler(BaseHandler):
                                           f'Sample:   {escape(sample)}'))
 
     def handle_detectors(self, time, dlist):
-        self.log.info('workbench_writer: handle detectors')
+        self.log.debug('workbench_writer: handle detectors')
 
         headers = self._make_headers(subject='Detectors',
                                      line_count=1,
@@ -250,7 +250,7 @@ class Handler(BaseHandler):
                                           f'{escape(", ".join(dlist))}'))
 
     def handle_environment(self, time, elist):
-        self.log.info('workbench_writer: handle environment')
+        self.log.debug('workbench_writer: handle environment')
 
         headers = self._make_headers(subject='Environment',
                                      line_count=1,
@@ -264,7 +264,7 @@ class Handler(BaseHandler):
                                           f'{escape(", ".join(elist))}'))
 
     def handle_offset(self, time, data):
-        self.log.info('workbench_writer: handle offset')
+        self.log.debug('workbench_writer: handle offset')
 
         dev, old, new = data
         offset_info = escape('Offset of %s changed from %s to %s' %
@@ -278,7 +278,7 @@ class Handler(BaseHandler):
                                       message=wb_format(f'{offset_info}'))
 
     def handle_attachment(self, time, data):
-        self.log.info('workbench_writer: handle attachment as file')
+        self.log.debug('workbench_writer: handle attachment as file')
 
         description, fpaths, names = data
         for fpath, name in zip(fpaths, names):
@@ -302,7 +302,7 @@ class Handler(BaseHandler):
                     file_stream=data)
 
     def handle_image(self, time, data):
-        self.log.info('workbench_writer: handle attachment as image')
+        self.log.debug('workbench_writer: handle attachment as image')
 
         description, fpaths, extensions, names = data
 
@@ -349,7 +349,7 @@ class Handler(BaseHandler):
                         }, png_stream=finalimg)
 
     def handle_scanbegin(self, time, dataset):
-        self.log.info('workbench_writer: handle scanbegin')
+        self.log.debug('workbench_writer: handle scanbegin')
 
         wb_text = wb_format(f'Starting scan:   {dataset.scaninfo}') + wb_format(
             f'Started at:   {datetime(*dataset.started[:6])}')
@@ -364,7 +364,7 @@ class Handler(BaseHandler):
                                       message=wb_text)
 
     def handle_scanend(self, time, dataset):
-        self.log.info('workbench_writer: handle scanend')
+        self.log.debug('workbench_writer: handle scanend')
 
         if dataset is not None:
             eln_data = dataset.to_json()
