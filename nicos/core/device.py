@@ -1730,6 +1730,9 @@ class Moveable(Waitable):
             self._setROParam('target', None)
         self._setROParam('target', pos)
         self.doStart(pos)
+        if self._cache:
+            self._cache.put_raw(f'poller/{self.name}/started',
+                                str(currenttime()), flag=FLAG_NO_STORE)
 
     def move(self, pos):
         self.start(pos)
@@ -2104,6 +2107,9 @@ class Measurable(Waitable):
         if preset:
             self.doSetPreset(**preset)
         self.doStart()
+        if self._cache:
+            self._cache.put_raw(f'poller/{self.name}/started',
+                                str(currenttime()), flag=FLAG_NO_STORE)
 
     def __call__(self, pos=None):
         """Allow dev(), but not dev(pos)."""

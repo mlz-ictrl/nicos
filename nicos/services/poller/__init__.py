@@ -290,7 +290,10 @@ class Poller(Device):
         self.log.debug('got poller command %s for %s: %s', cmd, dev, value)
         if dev in self._workers:
             worker = self._workers[dev]
-            if cmd == 'pollparams':
+            if cmd == 'started':
+                # Device started by master; use the busy polling interval.
+                worker.work_queue.put('dev_busy')
+            elif cmd == 'pollparams':
                 for param in value:
                     worker.work_queue.put('pollparam:%s' % param)
             elif cmd == 'retry':
