@@ -153,6 +153,8 @@ class Mailer(Notifier):
         def send():
             receivers = self._getAllRecipients(important)
             if not receivers:
+                self.log.warning('no %s mail notification sent, no receivers '
+                                 'configured', subject)
                 return
             ret = sendMail(self.mailserver, receivers, self.sender,
                            self.subject + ' -- ' + subject, body,
