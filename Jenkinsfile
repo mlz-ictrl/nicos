@@ -313,6 +313,7 @@ def runRedmineUpdate() {
     sh  '''\
         #!/bin/bash
         export PYTHONIOENCODING=utf-8
+        export RMURL=https://redmine-forge.frm2.tum.de
         ~/tools2/bin/mlzrmupdater
     '''.stripIndent()
 }
