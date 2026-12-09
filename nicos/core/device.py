@@ -601,7 +601,8 @@ class Device(metaclass=DeviceMeta):
                         elif prefercache:
                             self.log.warning(
                                 "value of '%s' from cache (%s) differs from "
-                                'configured value (%s), using cached',
+                                'configured value (%s), using cached, please '
+                                'update the setup file to make it persistent',
                                 param, valuestr, cfgvstr)
                         else:
                             self.log.warning(
@@ -1520,7 +1521,7 @@ class Moveable(Waitable):
         'target': Param('Last target position of a start() action',
                         unit='main', fmtstr='main', type=anytype,
                         default=None),
-        'fixed':  Param('None if the device is not fixed, else a string '
+        'fixed':  Param('Empty if the device is not fixed, else a string '
                         'describing why', settable=False, userparam=False,
                         type=str),
         'fixedby':  Param('Who fixed it?', settable=False, userparam=False,
