@@ -160,6 +160,34 @@ class Dev4(Device):
     }
 
 
+class DevPlainProperty(Device):
+    """Device with plain Python properties (no NICOS parameter)."""
+
+    @property
+    def prop(self):
+        return 'plain'
+
+    @property
+    def other(self):
+        return 'plain-other'
+
+
+class DevPropOverride(DevPlainProperty):
+    """Overrides a plain property of the base class by a NICOS parameter."""
+
+    parameters = {
+        'prop': Param('overriding parameter', type=int, settable=True,
+                      default=5),
+    }
+
+    def doWriteProp(self, value):
+        methods_called.add('doWriteProp')
+        return value + 1
+
+    def doUpdateProp(self, value):
+        methods_called.add('doUpdateProp')
+
+
 class DevSecret(Device):
     parameters = {
         'verysecretval': Param('a secret param', type=secret),
@@ -274,6 +302,31 @@ def test_params(session):
     # ambiguous parameter settings of internal and mandatory should raise
     pytest.raises(ProgrammingError, Param, 'ambiguous', internal=True,
                   mandatory=True)
+
+
+def test_param_overrides_property(session):
+    # without a parameter, the plain property is read-only
+    plain = session.getDevice('dev_plainprop')
+    assert plain.prop == 'plain'
+    assert 'prop' not in plain.parameters
+    pytest.raises(AttributeError, setattr, plain, 'prop', 1)
+
+    # a NICOS parameter in a derived class replaces the property, with the
+    # automatically generated getter and setter
+    dev = session.getDevice('dev_propoverride')
+    assert 'prop' in dev.parameters
+    assert dev.prop == 7  # from the setup file
+    methods_called.clear()
+    dev.prop = 10
+    assert dev.prop == 11  # doWriteProp adds 1
+    assert {'doWriteProp', 'doUpdateProp'} <= methods_called
+    assert session.cache.get(dev, 'prop') == 11
+    # the parameter type is applied
+    dev.prop = '3'
+    assert dev.prop == 4
+    pytest.raises(ConfigurationError, setattr, dev, 'prop', 'abc')
+    # other plain properties are unaffected
+    assert dev.other == 'plain-other'
 
 
 def test_forbidden_assignments(session):
