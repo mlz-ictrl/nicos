@@ -21,7 +21,7 @@ devices = dict(
     kompass = device('nicos.devices.tas.TAS',
         description = 'instrument object',
         instrument = 'KOMPASS',
-        responsible = 'M. Braden <braden@ph2.uni-koeln.de>',
+        responsible = 'Vivek Bhartiya <vivek.bhartiya@frm2.tum.de>',
         website = 'http://www.mlz-garching.de/kompass',
         operators = [
             'Technische Universität München (TUM)',
