@@ -94,11 +94,11 @@ class TestTypedvalue:
         assert widget.getValue() == 1
 
         widget.setCurrentText('42')
-        qtbot.keyPress(widget.lineEdit(), Qt.Key_Return)
+        qtbot.keyPress(widget.lineEdit(), Qt.Key.Key_Return)
         assert widget.getValue() == 42
 
         widget.setCurrentText('')
-        qtbot.keyPress(widget.lineEdit(), Qt.Key_Return)
+        qtbot.keyPress(widget.lineEdit(), Qt.Key.Key_Return)
 
         pytest.raises(ValueError, widget.getValue)
 
