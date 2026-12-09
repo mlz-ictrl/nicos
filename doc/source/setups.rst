@@ -395,7 +395,7 @@ except the :ref:`description <setup-description>` entry:
    A dictionary `devs` that maps device values or parameters onto metadata fields,
    translating from nicos internal terminology to another terminology, e.g.
    for harmonizing the naming in metadata catalogues or data files.
-   Additionally a dict `constants` with fixed metdata information may be
+   Additionally a dict `constants` with fixed metadata information may be
    defined.
 
    Example::
