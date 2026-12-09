@@ -53,9 +53,14 @@ class OrderCorrectedMonitor(PostprocessPassiveChannel):
         # PostprocessPassiveChannel.doInit(self, mode)
         self._interp = interp1d(list(self.mapping.keys()),
                                 list(self.mapping.values()), kind='cubic')
+        self._kimin = min(self.mapping)
+        self._kimax = max(self.mapping)
 
     def getReadResult(self, _arrays, results, _quality):
-        factor = self._interp(self._attached_ki.read())
+        # the cubic interpolation is only valid within the mapped range, use
+        # the correction at the nearest edge outside of it
+        ki = min(max(self._attached_ki.read(), self._kimin), self._kimax)
+        factor = self._interp(ki)
         return [v / factor for v in results]
 
     def valueInfo(self):
