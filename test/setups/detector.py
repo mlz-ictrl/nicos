@@ -54,8 +54,11 @@ devices = dict(
     det = device('nicos.devices.generic.Detector',
         timers = ['timer'],
         monitors = ['mon1'],
-        counters = ['ctr1', 'ctr2'],
+        counters = ['ctr1', 'ctr2', 'roi'],
         images = ['img'],
+        postprocess = [
+            ('roi', 'img'),
+        ],
         maxage = 3,
         pollinterval = 0.5,
     ),

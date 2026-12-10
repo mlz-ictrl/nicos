@@ -102,7 +102,7 @@ class TestSinks:
         assert len(handlers) == 1
         calls = handlers[0]._calls
         # this was called for a scan
-        assert calls == ['prepare', 'begin'] + 5 * (['putValues'] * 10 + [
+        assert calls == ['prepare', 'begin'] + 5 * (['putValues'] * 12 + [
             'addSubset']) + ['end']
         pointsink = session.getDevice('testsink2')
         handlers = pointsink._handlers

@@ -72,9 +72,9 @@ def test_scan(session, log):
         assert [v.unit for v in dataset.devvalueinfo] == ['mm']
         assert dataset.devvaluelists == [[float(i)] for i in range(5)]
         assert [v.name for v in dataset.detvalueinfo] == \
-            ['timer', 'mon1', 'ctr1', 'ctr2', 'img.sum']
+            ['timer', 'mon1', 'ctr1', 'ctr2', 'roi', 'img.sum']
         assert [v.unit for v in dataset.detvalueinfo] == \
-            ['s', 'cts', 'cts', 'cts', 'cts']
+            ['s', 'cts', 'cts', 'cts', 'cts', 'cts']
         assert dataset.combinedinfo.startswith('test scan')
         assert dataset.userinfo == 'test scan'
         assert len(dataset.detvaluelists) == 5
@@ -161,11 +161,11 @@ def test_scan2(session):
         scan(m, [0, 1], det, m=1, t=0.)
         dataset = dataman.getLastScans()[-1]
         assert dataset.devvaluelists == [[0.], [1.]]
-        # 2 points, 5 detector channels
+        # 2 points, 6 detector channels
         assert len(dataset.detvaluelists) == 2
-        assert len(dataset.detvaluelists[0]) == 5
+        assert len(dataset.detvaluelists[0]) == 6
         assert [v.name for v in dataset.detvalueinfo] == \
-            ['timer', 'mon1', 'ctr1', 'ctr2', 'img.sum']
+            ['timer', 'mon1', 'ctr1', 'ctr2', 'roi', 'img.sum']
 
         # scan with multistep
         scan(m, [0, 1], det, manual=[3, 4], t=0.)
@@ -348,7 +348,8 @@ def test_manualscan(session):
         pytest.raises(NicosError, manualscan)
         pytest.raises(NicosError, scan, mot, 0, 1, 1, t=0.)
 
-    assert isinstance(count_result, CountResult) and len(count_result) == 5
+    assert isinstance(count_result, CountResult)
+    assert len(count_result) == 6
 
     # with multistep
     SetEnvironment('slow_motor')
