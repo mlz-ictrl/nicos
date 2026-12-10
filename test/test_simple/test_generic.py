@@ -252,3 +252,10 @@ def test_magnet(session):
     magnet.maw(1)
     assert magnet.read() == 1
     assert current.read() == pytest.approx(0.33, abs=1e-2)
+
+
+def test_roi(session):
+    roi = session.getDevice('roi')
+    assert roi.roi == (32, 32, 64, 64)
+    roi.roi = (1, 1, 1, 1)
+    assert roi.roi == (1, 1, 1, 1)
