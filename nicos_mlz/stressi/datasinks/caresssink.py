@@ -30,7 +30,7 @@ from struct import pack
 import numpy as np
 
 from nicos import get_custom_version, nicos_version, session
-from nicos.core import Override, Param, dictof
+from nicos.core import Override, Param, dictof, setof
 from nicos.core.constants import POINT, SCAN, SUBSCAN
 from nicos.core.data import DataSinkHandler
 from nicos.devices.datasinks import FileSink
@@ -721,7 +721,8 @@ class CaressScanfileSink(FileSink):
     }
 
     parameter_overrides = {
-        'settypes': Override(default=[SCAN, SUBSCAN]),
+        'settypes': Override(type=setof(SCAN, SUBSCAN),
+                             default=[SCAN, SUBSCAN]),
         # 'settypes': Override(default=[SCAN, SUBSCAN, POINT]),
         'filenametemplate': Override(default=['m2%(pointcounter)08d.dat',
                                               'm2%(scancounter)08d.dat']),

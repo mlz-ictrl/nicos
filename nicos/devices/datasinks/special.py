@@ -30,7 +30,8 @@ from time import time as currenttime
 import numpy as np
 
 from nicos import session
-from nicos.core import DataSink, DataSinkHandler, Override, Param, listof
+from nicos.core import DataSink, DataSinkHandler, Override, Param, listof, \
+    setof
 from nicos.core.constants import LIVE, POINT, SCAN, SUBSCAN
 from nicos.core.data import ScanData
 from nicos.devices.datasinks.image import ImageSink
@@ -71,7 +72,8 @@ class DaemonSink(DataSink):
     handlerclass = DaemonSinkHandler
 
     parameter_overrides = {
-        'settypes': Override(default=[SCAN, SUBSCAN]),
+        'settypes': Override(type=setof(SCAN, SUBSCAN),
+                             default=[SCAN, SUBSCAN]),
     }
 
     def isActive(self, dataset):
@@ -259,5 +261,6 @@ class SerializedSink(DataSink):
     handlerclass = SerializedSinkHandler
 
     parameter_overrides = {
-        'settypes': Override(default=[SCAN, SUBSCAN]),
+        'settypes': Override(type=setof(SCAN, SUBSCAN),
+                             default=[SCAN, SUBSCAN]),
     }

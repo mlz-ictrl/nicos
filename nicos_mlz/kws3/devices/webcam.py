@@ -23,7 +23,7 @@
 
 import requests
 
-from nicos.core import Override, Param
+from nicos.core import Override, Param, setof
 from nicos.core.constants import POINT
 from nicos.core.data import DataSink
 from nicos.devices.datasinks.file import FileSink
@@ -63,7 +63,7 @@ class WebcamSink(FileSink):
     }
 
     parameter_overrides = {
-        'settypes': Override(default=[POINT])
+        'settypes': Override(type=setof(POINT), default=[POINT])
     }
 
     handlerclass = WebcamSinkHandler

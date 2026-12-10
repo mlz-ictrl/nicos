@@ -24,7 +24,7 @@
 """Base Image data sink classes for NICOS."""
 
 from nicos import session
-from nicos.core import FINAL, INTERRUPTED, LIVE, Override
+from nicos.core import FINAL, INTERRUPTED, LIVE, Override, setof
 from nicos.core.constants import POINT
 from nicos.core.data import DataFile, DataSink, DataSinkHandler
 from nicos.devices.datasinks import FileSink
@@ -37,7 +37,7 @@ class ImageSink(FileSink):
     parameter_overrides = {
         'subdir': Override(description='Filetype specific subdirectory name '
                            'for the image files'),
-        'settypes': Override(default=[POINT])
+        'settypes': Override(type=setof(POINT), default=[POINT])
     }
 
     def isActiveForArray(self, arraydesc):

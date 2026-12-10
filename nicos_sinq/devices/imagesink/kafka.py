@@ -24,7 +24,7 @@
 from time import time as currenttime
 
 from nicos.core import FINAL, INTERMEDIATE, DataSink, DataSinkHandler, \
-    Override, Param, dictof, tupleof
+    Override, Param, dictof, setof, tupleof
 from nicos.core.constants import POINT, SIMULATION
 
 from nicos_sinq.devices.imagesink.serializer import \
@@ -104,7 +104,8 @@ class ImageKafkaDataSink(ProducesKafkaMessages, DataSink):
     }
 
     parameter_overrides = {
-        'settypes': Override(default=[POINT]),
+        'settypes': Override(type=setof(POINT),
+                             default=[POINT]),
     }
 
     handlerclass = ImageKafkaDataSinkHandler

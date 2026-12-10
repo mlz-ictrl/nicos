@@ -27,8 +27,8 @@ import time
 
 import numpy as np
 
-from nicos.core import Attach, Moveable, Override, Param, Readable, tupleof, \
-    usermethod
+from nicos.core import Attach, Moveable, Override, Param, Readable, setof, \
+    tupleof, usermethod
 from nicos.core.constants import SCAN, SUBSCAN
 from nicos.core.data import DataSink, DataSinkHandler, PointDataset
 from nicos.devices.generic.manual import ManualMove
@@ -87,7 +87,8 @@ class HePolSink(DataSink):
     }
 
     parameter_overrides = {
-        'settypes': Override(default={SCAN, SUBSCAN})
+        'settypes': Override(type=setof(SCAN, SUBSCAN),
+                             default={SCAN, SUBSCAN}),
     }
 
     handlerclass = HePolSinkHandler

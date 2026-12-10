@@ -24,7 +24,7 @@
 """File data sink classes for PUMA."""
 
 from nicos.core.constants import POINT
-from nicos.core.params import Attach, Override
+from nicos.core.params import Attach, Override, setof
 from nicos.devices.datasinks.file import FileSink
 from nicos.devices.vendor.qmesydaq import Image
 
@@ -39,7 +39,7 @@ class ListmodeSink(FileSink):
     }
 
     parameter_overrides = {
-        'settypes': Override(default=[POINT]),
+        'settypes': Override(type=setof(POINT), default=[POINT]),
         'filenametemplate': Override(mandatory=False, userparam=False,
                                      default=['D%(pointcounter)07d.mdat']),
     }

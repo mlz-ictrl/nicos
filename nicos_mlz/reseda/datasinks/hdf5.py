@@ -26,7 +26,7 @@ from time import localtime, strftime, time as currenttime
 import h5py
 import numpy as np
 
-from nicos.core import DataSinkHandler, Override, Param
+from nicos.core import DataSinkHandler, Override, Param, setof
 from nicos.core.constants import SCAN, SUBSCAN
 from nicos.core.data.sink import DataFileBase
 from nicos.devices.datasinks import FileSink
@@ -157,7 +157,8 @@ class HDF5Sink(FileSink):
         'filenametemplate': Override(mandatory=False, settable=False,
                                      userparam=False,
                                      default=['%(scancounter)08d.hdf5']),
-        'settypes': Override(default=[SCAN, SUBSCAN]),
+        'settypes': Override(type=setof(SCAN, SUBSCAN),
+                             default=[SCAN, SUBSCAN]),
     }
 
     handlerclass = HDF5SinkHandler

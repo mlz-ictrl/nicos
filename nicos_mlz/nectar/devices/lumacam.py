@@ -29,7 +29,7 @@ import numpy as np
 
 from nicos import session
 from nicos.core import MASTER, ArrayDesc, Attach, Device, Moveable, Override, \
-    Param, oneof, pvname, status
+    Param, oneof, pvname, setof, status
 from nicos.core.constants import POINT
 from nicos.core.data import DataFile, DataSinkHandler
 from nicos.devices.datasinks import FileSink
@@ -197,8 +197,7 @@ class LumaCamSink(FileSink):
     parameter_overrides = {
         # 'subdir': Override(description='Filetype specific subdirectory name '
         #                    'for the image files'),
-        # 'settypes': Override(default=[POINT, SCAN, SUBSCAN]),
-        'settypes': Override(default=[POINT]),
+        'settypes': Override(type=setof(POINT), default=[POINT]),
     }
 
 

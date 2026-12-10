@@ -28,7 +28,7 @@ import time
 import numpy as np
 
 from nicos.core import ArrayDesc, Attach, Measurable, Moveable, Override, \
-    Param, Readable, dictof, oneof, tupleof
+    Param, Readable, dictof, oneof, setof, tupleof
 from nicos.core.constants import FINAL, INTERMEDIATE, POINT
 from nicos.core.data import DataSinkHandler
 from nicos.core.status import BUSY, OK
@@ -296,7 +296,7 @@ class DLSFileSink(FileSink):
     handlerclass = DLSFileSinkHandler
 
     parameter_overrides = {
-        'settypes':         Override(default=[POINT]),
+        'settypes':         Override(type=setof(POINT), default=[POINT]),
         'subdir':           Override(default='dls'),
         'filenametemplate': Override(mandatory=False, userparam=False,
                                      default=['dls_%(pointcounter)d_'

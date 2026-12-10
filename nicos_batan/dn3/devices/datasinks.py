@@ -23,7 +23,7 @@
 
 """DN3 specific file format(s)."""
 
-from nicos.core import Override
+from nicos.core import Override, setof
 from nicos.core.constants import POINT
 from nicos.devices.datasinks.image import ImageSink, SingleFileSinkHandler
 
@@ -68,7 +68,7 @@ class DN3Sink(ImageSink):
                                      userparam=False,
                                      default=['%(proposal)s_'
                                               '%(pointcounter)07d.dat']),
-        'settypes': Override(default=[POINT]),
+        'settypes': Override(type=setof(POINT), default=[POINT]),
     }
 
     handlerclass = DN3FileHandler

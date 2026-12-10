@@ -247,7 +247,7 @@ class NexusSink(FileSink):
     }
 
     parameter_overrides = {
-        'settypes': Override(type=setof(*(POINT,)), default={POINT}),
+        'settypes': Override(type=setof(POINT), default={POINT}),
     }
 
     handlerclass = NexusSinkHandler

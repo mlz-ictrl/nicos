@@ -33,7 +33,7 @@ from os import path
 import numpy as np
 
 from nicos import session
-from nicos.core import Override, Param
+from nicos.core import Override, Param, setof
 from nicos.core.constants import POINT
 from nicos.core.data.sink import DataSinkHandler
 from nicos.devices.datasinks import FileSink
@@ -273,7 +273,7 @@ class Sink(FileSink):
     """Write spectrum to file in specific format."""
 
     parameter_overrides = {
-        'settypes': Override(default=[POINT]),
+        'settypes': Override(type=setof(POINT), default=[POINT]),
         'filenametemplate': Override(
             default=['%(Prefix)s%(pointcounter)05d_%(Pos)02d-%(Name)s_'
                      '%(Comment)s__%(Attenuator)s%(ElCol)s%(Beam)s%(Vacuum)s'
@@ -432,7 +432,7 @@ class CSVDataSink(FileSink):
                                       ),
     }
     parameter_overrides = {
-        'settypes': Override(default=[POINT]),
+        'settypes': Override(type=setof(POINT), default=[POINT]),
         'filenametemplate': Override(default=['logbook.csv']),
     }
 

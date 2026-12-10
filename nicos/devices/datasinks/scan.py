@@ -31,7 +31,7 @@ from time import localtime, mktime, strftime
 
 from nicos import session
 from nicos.core import INFO_CATEGORIES, ConfigurationError, DataSink, \
-    DataSinkHandler, Override, Param, Value
+    DataSinkHandler, Override, Param, Value, setof
 from nicos.core.constants import POINT, SCAN, SUBSCAN
 from nicos.core.data.dataset import PointDataset, ScanData, ScanDataset
 from nicos.core.device import DeviceParInfo
@@ -123,7 +123,8 @@ class ConsoleScanSink(DataSink):
     handlerclass = ConsoleScanSinkHandler
 
     parameter_overrides = {
-        'settypes':  Override(default=[SCAN, SUBSCAN]),
+        'settypes':  Override(type=setof(SCAN, SUBSCAN),
+                              default=[SCAN, SUBSCAN]),
     }
 
 
@@ -368,7 +369,8 @@ class AsciiScanfileSink(FileSink):
     handlerclass = AsciiScanfileSinkHandler
 
     parameter_overrides = {
-        'settypes': Override(default=[SCAN, SUBSCAN]),
+        'settypes':         Override(type=setof(SCAN, SUBSCAN),
+                                     default=[SCAN, SUBSCAN]),
         'filenametemplate': Override(default=['%(proposal)s_%(scancounter)08d.dat']),
     }
 

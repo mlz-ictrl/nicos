@@ -30,7 +30,7 @@ import numpy as np
 
 from nicos import session
 from nicos.core import Override, Param, PointDataset, ScanDataset, Value, \
-    listof, nicosdev
+    listof, nicosdev, setof
 from nicos.core.constants import POINT, SCAN
 from nicos.core.data import DataSinkHandler, ScanData
 from nicos.core.errors import InvalidValueError
@@ -372,7 +372,8 @@ class ILLAsciiSink(FileSink):
     }
 
     parameter_overrides = {
-        'settypes': Override(default=[SCAN]),
+        'settypes': Override(type=setof(SCAN),
+                             default=[SCAN]),
     }
 
     handlerclass = ILLAsciiHandler

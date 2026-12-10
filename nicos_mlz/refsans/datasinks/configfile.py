@@ -26,7 +26,7 @@ import time
 
 from nicos import session
 from nicos.core import DataSinkHandler, NicosError, Override, Param, listof, \
-    status as ncstatus
+    setof, status as ncstatus
 from nicos.core.constants import FINAL, POINT
 from nicos.devices.datasinks import FileSink
 from nicos.utils import AutoDefaultODict
@@ -803,5 +803,6 @@ class ConfigObjDatafileSink(FileSink):
     }
 
     parameter_overrides = {
-        'settypes': Override(default=[POINT]),
+        'settypes': Override(type=setof(POINT),
+                             default=[POINT]),
     }

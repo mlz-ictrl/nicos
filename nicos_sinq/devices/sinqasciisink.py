@@ -24,7 +24,7 @@ import re
 import time
 
 from nicos import session
-from nicos.core import Override, Param, listof, nicosdev, tupleof
+from nicos.core import Override, Param, listof, nicosdev, setof, tupleof
 from nicos.core.constants import POINT, SCAN, SUBSCAN
 from nicos.core.data import DataSinkHandler
 from nicos.devices.datasinks import FileSink
@@ -268,7 +268,8 @@ class SINQAsciiSink(FileSink):
     }
 
     parameter_overrides = {
-        'settypes': Override(default=[SCAN, SUBSCAN]),
+        'settypes': Override(type=setof(SCAN, SUBSCAN),
+                             default=[SCAN, SUBSCAN]),
     }
 
     handlerclass = SINQAsciiSinkHandler

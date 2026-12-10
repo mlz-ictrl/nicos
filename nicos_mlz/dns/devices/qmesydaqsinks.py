@@ -24,7 +24,7 @@
 """QMesyDAQ related classes."""
 
 from nicos import session
-from nicos.core import Attach, DataSinkHandler, Device, Override
+from nicos.core import Attach, DataSinkHandler, Device, Override, setof
 from nicos.core.constants import POINT, SIMULATION
 from nicos.devices.datasinks import FileSink
 from nicos.devices.entangle import CounterChannel
@@ -70,7 +70,7 @@ class QMesyDAQSink(FileSink):
     }
 
     parameter_overrides = {
-        'settypes': Override(default=[POINT])
+        'settypes': Override(type=setof(POINT), default=[POINT])
     }
 
 
