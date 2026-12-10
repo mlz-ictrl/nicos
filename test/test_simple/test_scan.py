@@ -74,7 +74,7 @@ def test_scan(session, log):
         assert [v.name for v in dataset.detvalueinfo] == \
             ['timer', 'mon1', 'ctr1', 'ctr2', 'roi', 'img.sum']
         assert [v.unit for v in dataset.detvalueinfo] == \
-            ['s', 'cts', 'cts', 'cts', '', 'cts']
+            ['s', 'cts', 'cts', 'cts', 'cts', 'cts']
         assert dataset.combinedinfo.startswith('test scan')
         assert dataset.userinfo == 'test scan'
         assert len(dataset.detvaluelists) == 5

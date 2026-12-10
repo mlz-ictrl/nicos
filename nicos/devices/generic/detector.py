@@ -235,9 +235,10 @@ class RectROIChannel(PostprocessPassiveChannel):
     def valueInfo(self):
         if len(self.readresult) > 1:
             return tuple(Value(name=self.name + '[%d]' % i, type='counter',
-                               fmtstr='%d')
+                               fmtstr='%d', unit=self.unit)
                          for i in range(1, len(self.readresult) + 1))
-        return Value(name=self.name, type='counter', fmtstr='%d'),
+        return Value(name=self.name, type='counter', fmtstr='%d',
+                     unit=self.unit),
 
 
 class RateChannel(PostprocessPassiveChannel):
