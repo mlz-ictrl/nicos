@@ -151,11 +151,11 @@ class Param:
         if mandatory:
             if internal:
                 raise ProgrammingError("Ambiguous parameter settings detected. "
-                                       "'internal' and 'mandatory' must must " \
+                                       "'internal' and 'mandatory' must must "
                                        "not be 'True' at the same time.")
             if volatile:
                 raise ProgrammingError("Ambiguous parameter settings detected. "
-                                       "'volatile' and 'mandatory' must must " \
+                                       "'volatile' and 'mandatory' must must "
                                        "not be 'True' at the same time.")
 
         if userparam is None:  # implicit settings
@@ -658,16 +658,19 @@ class dictwith:
 
 class intrange:
 
-    def __init__(self, fr, to):
+    def __init__(self, fr, to=None):
         if isinstance(fr, bool) or isinstance(to, bool):
             raise ValueError('intrange works with integer numbers! '
                              'A boolean was given!')
         fr = int(fr)
-        to = int(to)
-        if fr > to:
-            raise ValueError('intrange must fulfill from <= to, given was '
-                             '[%f, %f]' % (fr, to))
-        self.__doc__ = 'an integer in the range [%d, %d]' % (fr, to)
+        if to is not None:
+            to = int(to)
+            if fr > to:
+                raise ValueError('intrange must fulfill from <= to, given '
+                                 'was [%f, %f]' % (fr, to))
+            self.__doc__ = 'an integer in the range [%d, %d]' % (fr, to)
+        else:
+            self.__doc__ = 'an integer >= %f' % fr
         self.fr = fr
         self.to = to
 
@@ -677,9 +680,12 @@ class intrange:
         if isinstance(val, bool):
             raise ValueError('value is not an integer!')
         val = int(val)
-        if not self.fr <= val <= self.to:
-            raise ValueError('value needs to fulfill %d <= x <= %d' %
-                             (self.fr, self.to))
+        if self.to is not None:
+            if not self.fr <= val <= self.to:
+                raise ValueError('value needs to fulfill %d <= x <= %d' %
+                                 (self.fr, self.to))
+        elif self.fr > val:
+            raise ValueError('value needs to fulfill %d <= x' % self.fr)
         return val
 
 
@@ -806,6 +812,7 @@ class oneofdict:
 
 
 class oneofdict_or:
+
     def __init__(self, vals, validator):
         self.conv = fixup_conv(validator)
         self.__doc__ = 'one of ' + ', '.join(map(repr, vals)) + \

@@ -46,6 +46,7 @@ NUMBER_SHOWN_DIGITS = 4
 # Formatting string generated from NUMBER_SHOWN_DIGITS
 FMTSTR = f'%.{NUMBER_SHOWN_DIGITS}g'
 
+
 class DeviceValueEdit(NicosWidget, QWidget):
 
     designer_description = 'Editor for a device value with the right kind ' \
@@ -249,9 +250,10 @@ def create(parent, typ, curvalue, fmtstr='', unit='',
         return AnnotatedWidget(parent, edw, annotation)
     elif isinstance(typ, params.intrange):
         edw = SpinBoxWidget(parent, curvalue, (typ.fr, typ.to),
-                            fmtstr=fmtstr or FMTSTR, allow_enter=allow_enter)
-        return AnnotatedWidget(parent, edw, '(range: %d to %d)' %
-                               (typ.fr, typ.to))
+                            fmtstr=fmtstr or '%d', allow_enter=allow_enter)
+        annotation = f'(range: {typ.fr:d} to {typ.to:d})' \
+            if typ.to is not None else f'(must be >= {typ.fr:d})'
+        return AnnotatedWidget(parent, edw, annotation)
     elif typ in (int, float, str, params.string):
         return EditWidget(parent, typ, curvalue, fmtstr or FMTSTR,
                           allow_enter=allow_enter)
@@ -367,11 +369,11 @@ class LimitsWidget(MultiWidget):
 
         # Determine the order of magnitude for the current values
         order_min = 0
-        if curvalue[0] != 0: # log10 is not defined for 0
+        if curvalue[0] != 0:  # log10 is not defined for 0
             order_min = np.ceil(np.log10(abs(curvalue[0])))
 
         order_max = 0
-        if curvalue[1] != 0: # log10 is not defined for 0
+        if curvalue[1] != 0:  # log10 is not defined for 0
             order_max = np.ceil(np.log10(abs(curvalue[1])))
 
         corr_min = 10**(NUMBER_SHOWN_DIGITS - order_min)
@@ -570,7 +572,7 @@ class SpinBoxWidget(QSpinBox):
     def __init__(self, parent, curvalue, minmax, fmtstr=FMTSTR,
                  allow_enter=False):
         QSpinBox.__init__(self, parent)
-        self.setRange(minmax[0], minmax[1])
+        self.setRange(minmax[0], minmax[1] or (2**31 - 1))
         self.setValue(curvalue)
         self.valueChanged['int'].connect(lambda val: self.valueModified.emit())
         if allow_enter:

@@ -276,6 +276,13 @@ def test_intrange():
     pytest.raises(ValueError, intrange(0, 1), True)
     pytest.raises(ValueError, intrange(0, 1), False)
 
+    assert intrange(0)(10) == 10
+    assert intrange(1)() == 1
+    pytest.raises(ValueError, intrange(15), 10)
+    pytest.raises(ValueError, intrange(15), 'x')
+    pytest.raises(ValueError, intrange(0), True)
+    pytest.raises(ValueError, intrange(0), False)
+
 
 def test_floatrange():
     assert floatrange(0, 10)(5) == 5.0

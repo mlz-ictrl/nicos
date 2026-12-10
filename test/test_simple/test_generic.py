@@ -259,3 +259,5 @@ def test_roi(session):
     assert roi.roi == (32, 32, 64, 64)
     roi.roi = (1, 1, 1, 1)
     assert roi.roi == (1, 1, 1, 1)
+    with pytest.raises(ConfigurationError, match='value needs to fulfill 0 <= x'):
+        roi.roi = (1, -1, 1, 1)

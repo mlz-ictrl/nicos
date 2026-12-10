@@ -31,8 +31,8 @@ import numpy
 from nicos import session
 from nicos.core import INTERMEDIATE, LIVE, Attach, DeviceMixinBase, \
     Measurable, Moveable, Override, Param, Readable, SubscanMeasurable, \
-    UsageError, Value, anytype, listof, multiStatus, none_or, oneof, status, \
-    tupleof
+    UsageError, Value, anytype, intrange, listof, multiStatus, none_or, \
+    oneof, status, tupleof
 from nicos.core.constants import FINAL
 from nicos.core.device import DeviceMetaInfo, DeviceParInfo
 from nicos.core.errors import ConfigurationError
@@ -214,7 +214,8 @@ class RectROIChannel(PostprocessPassiveChannel):
 
     parameters = {
         'roi': Param('Rectangular region of interest (x, y, width, height)',
-                     tupleof(int, int, int, int),
+                     type=tupleof(intrange(0), intrange(0),
+                                  intrange(0), intrange(0)),
                      settable=True, category='general'),
     }
 
