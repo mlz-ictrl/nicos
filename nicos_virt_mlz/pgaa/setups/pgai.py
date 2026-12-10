@@ -19,16 +19,16 @@ includes = [
 
 devices = dict(
     mcasink = device('nicos_mlz.pgaa.datasinks.MCASink',
-        detectors = ['_60p', 'LEGe'],
+        detectors = ['_35p', 'LEGe'],
     ),
     chnsink = device('nicos_mlz.pgaa.datasinks.CHNSink',
-        detectors = ['_60p', 'LEGe'],
+        detectors = ['_35p', 'LEGe'],
     ),
     csvsink = device('nicos_mlz.pgaa.datasinks.CSVDataSink'),
 )
 
 startupcode = """
-SetDetectors('_60p', 'LEGe')
+SetDetectors('_35p', 'LEGe')
 SetEnvironment(chamber_pressure)
 printinfo("============================================================")
 printinfo("Welcome to the NICOS PGAI demo setup.")

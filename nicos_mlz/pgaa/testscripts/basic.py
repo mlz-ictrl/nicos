@@ -3,7 +3,7 @@
 # test: needs = tango
 # test: subdirs = frm2
 # test: setups = pgaa
-# test: setupcode = SetDetectors(_60p, LEGe)
+# test: setupcode = SetDetectors(_35p, LEGe)
 # test: setupcode = maw(shutter, 'closed')
 
 # read some basic devices

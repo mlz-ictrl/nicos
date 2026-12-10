@@ -3,7 +3,7 @@
 # attention, due to the rotation from 45 to 225 deg, D2C1 is in reality D2C4
 
 # detector preferences
-detector_type = [_60p]
+detector_type = [_35p]
 time_value = 10800
 
 # beam preferences

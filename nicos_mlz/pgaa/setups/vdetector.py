@@ -25,7 +25,7 @@ devices = dict(
         visibility = (),
         prefix = '',
     ),
-    _60p = device('nicos_virt_mlz.pgaa.devices.DSPec',
+    _35p = device('nicos_virt_mlz.pgaa.devices.DSPec',
         description = 'DSpec detector for high energy gamma x-rays ',
         timers = ['truetim', 'livetim'],
         images = ['image'],

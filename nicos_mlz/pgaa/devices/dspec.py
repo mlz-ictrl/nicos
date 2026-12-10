@@ -93,7 +93,9 @@ class DSPec(PyTangoDevice, Measurable):
 
     def _read_energy_calibration(self, index):
         # Remark: This is a calibrated value for the current 60% detector
-        # ec = '0.563822 0.178138 0'
+        # ec = '0.678662 0.19323 0'  -> 35 %
+        # ec = '0.563822 0.178138 0'  -> 60 %
+        # ec =  '1.46472359 0.380818605 0' -> LEGe
         ec = self._dev.EnergyCalibration
         return float(ec.strip().split()[index])
 

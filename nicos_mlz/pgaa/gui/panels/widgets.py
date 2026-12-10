@@ -648,12 +648,12 @@ class ElColCell(CellItem):
 
 
 class DetectorCell(CellItem):
-    standard_value = ['_60p', 'LEGe']
+    standard_value = ['_35p', 'LEGe']
 
     def __init__(self, controller, parent=None, state=None):
         CellItem.__init__(self, controller, parent, state)
-        self.cb_60p = QCheckBox('60%', parent=self)
-        self.widgets.append(self.cb_60p)
+        self.cb_35p = QCheckBox('35%', parent=self)
+        self.widgets.append(self.cb_35p)
         self.cb_leg = QCheckBox('LEGe', parent=self)
         self.widgets.append(self.cb_leg)
 
@@ -662,16 +662,16 @@ class DetectorCell(CellItem):
         self.setValue(state)
 
         self.cb_leg.stateChanged.connect(self.on_statechanged)
-        self.cb_60p.stateChanged.connect(self.on_statechanged)
+        self.cb_35p.stateChanged.connect(self.on_statechanged)
 
     def setValue(self, val):
-        self.cb_60p.setChecked('_60p' in val)
+        self.cb_35p.setChecked('_35p' in val)
         self.cb_leg.setChecked('LEGe' in val)
 
     def value(self):
         s = []
-        if self.cb_60p.isChecked():
-            s.append('_60p')
+        if self.cb_35p.isChecked():
+            s.append('_35p')
         if self.cb_leg.isChecked():
             s.append('LEGe')
         return s

@@ -116,7 +116,7 @@ class TestWidgets:
             pass
 
         assert widget.value() == []  # pylint: disable=use-implicit-booleaness-not-comparison
-        for v in ['_60p', 'LEGe']:
+        for v in ['_35p', 'LEGe']:
             widget.setValue(v)
             assert widget.value() == [v]
 

@@ -5,9 +5,9 @@ group = 'lowlevel'
 tango_host = 'tango://pgaahw.pgaa.frm2.tum.de:10000/PGAA/MCA/'
 
 devices = dict(
-    _60p = device('nicos_mlz.pgaa.devices.dspec.DSPec',
-        description = '60%',
-        tangodevice = tango_host + '60',
+    _35p = device('nicos_mlz.pgaa.devices.dspec.DSPec',
+        description = '35%',
+        tangodevice = tango_host + '35',
         prefix = 'P',
         maxage = None,
         pollinterval = None,
