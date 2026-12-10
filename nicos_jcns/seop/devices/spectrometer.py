@@ -34,11 +34,11 @@ class Spectrometer(CanDisable, SpectrumInput):
 
     parameters = {
         'averages': Param(
-            'Number of scans to average over.',
+            'Number of scans to average over',
             type=int, settable=True, unit='', category='general',
         ),
         'integration_time': Param(
-            'Integration time (exposure duration).',
+            'Integration time (exposure duration)',
             type=float, settable=True, unit='', category='general',
         ),
     }

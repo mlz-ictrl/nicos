@@ -108,7 +108,7 @@ class Experiment(Device):
                                 'logbook should be hidden by default',
                                 type=bool, default=False, settable=True),
         'minilog':        Param('Condensed representation of important elog '
-                                'events. Tuple of (event, short message).',
+                                'events as a tuple of (event, short message)',
                                 type=tupleof(str, str), settable=True),
         'scripts':        Param('Stack of currently executed scripts',
                                 type=listof(str), settable=True, internal=True,
