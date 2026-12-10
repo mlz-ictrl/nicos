@@ -14,8 +14,8 @@
 # test: setupcode = satref.column_headers=(('H', 'K', 'L'), ('STT', 'OM', 'NU'),())
 # test: setupcode = maw(chi, 180, phi, 0)
 
-# checkzebra() The SPS Device has been temporarily removed
-# zebraconf()
+checkzebra()
+zebraconf()
 status()
 assert chi.read(0) == 180
 assert phi.read(0) == 0
