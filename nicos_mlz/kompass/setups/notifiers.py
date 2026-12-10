@@ -10,6 +10,7 @@ devices = dict(
         copies = [
             ('braden@ph2.uni-koeln.de','important'),
             ('manuel.mueller@frm2.tum.de', 'all'),
+            ('vivek.bhartiya@frm2.tum.de', 'all'),
         ],
         subject = 'NICOS',
     ),
