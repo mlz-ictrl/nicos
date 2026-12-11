@@ -1023,7 +1023,7 @@ class LiveDataPanel(Panel):
         if self._liveOnlyIndex is not None and index != self._liveOnlyIndex:
             return
 
-        arraysize = np.product(shape)
+        arraysize = np.prod(shape)
 
         if len(entry) != count * arraysize:
             self.log.warning(
@@ -1219,7 +1219,7 @@ def process_data_arrays(index, params, data):
     shape = datadesc['shape']
 
     # determine 1D array size
-    arraysize = np.product(shape)
+    arraysize = np.prod(shape)
     arrays = np.split(data[: count * arraysize], count)
 
     # reshape every array in the list

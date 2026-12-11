@@ -41,11 +41,11 @@ __all__ = [
 ]
 
 
-def inner_count(detectors, preset, temporary=False, threaded=False):
+def inner_count(detectors, preset, temporary=False, live=False):
     """Inner counting function for normal counts with single-point dataset.
 
     If *temporary* is true, use a dataset without data sinks.
-    If *threaded* is true, do a non-blocking acquisition.
+    If *live* is true, do a non-blocking acquisition.
 
     """
     # stop previous inner_count / acquisition thread if available
@@ -80,7 +80,7 @@ def inner_count(detectors, preset, temporary=False, threaded=False):
             if session.experiment.forcescandata:
                 dataman.finishScan()
 
-    if threaded:
+    if live:
         session._thd_acquire = createThread('acquire', _acquire_func)
         return None
     else:
@@ -168,6 +168,12 @@ def count(*detlist, **preset):
 
     Within a manual scan, this command is also used to perform the count as one
     point of the manual scan.
+
+    The following keyword argument can be passed to modify the behaviour of
+    the command:
+
+    >>> # If `temporary` is True, no data files will be created. Defaults to False.
+    >>> count(t=10, temporary=True)
     """
     preset.pop('live', None)
     return _count(*detlist, **preset)

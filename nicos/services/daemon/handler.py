@@ -606,6 +606,7 @@ class ConnectionHandler:
         """
         if not session.cache:
             self.send_ok_reply([])
+            return
         history = session.cache.history('', key, float(fromtime),
                                         float(totime), interval)
         self.send_ok_reply(history)

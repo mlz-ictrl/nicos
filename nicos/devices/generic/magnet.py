@@ -81,8 +81,12 @@ class CalibratedMagnet(Magnet):
         if len(v) != 5:
             self.log.warning('Wrong number of coefficients in calibration '
                              'data! Need exactly 5 coefficients!')
-        return v[0]*current + v[1]*erf(v[2]*current) + \
-            v[3]*numpy.arctan(v[4]*current)
+        v = numpy.asarray(v).tolist()
+        return (
+            v[0] * current
+            + v[1] * erf(v[2] * current)
+            + v[3] * numpy.arctan(v[4] * current)
+        )
 
     def _mapTargetValue(self, target):
         maxcurr = self._attached_currentsource.abslimits[1]
