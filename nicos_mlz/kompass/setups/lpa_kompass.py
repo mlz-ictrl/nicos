@@ -66,16 +66,16 @@ devices = dict(
               ),
     sf1=device('nicos.devices.polarized.KFlipper',
                description='Spin Flipper 1 (before sample)',
-               flip='sf1_f',  # 'kepco2_current',
-               corr='sf1_c',  # 'kepco1_current',
+               flip='sf1_f_current',  # 'kepco2
+               corr='sf1_c_current',  # 'kepco1
                kvalue='ki',
                flipcurrent=[-0.18037, -0.43804],
                compcurrent=2.35,
                ),
     sf2=device('nicos.devices.polarized.KFlipper',
                description='Spin Flipper 2 (after sample)',
-               flip='sf2_f',  # 'kepco4_current',
-               corr='sf2_c',  # 'kepco3_current',
+               flip='sf2_f_current',  # 'kepco4
+               corr='sf2_c_current',  # 'kepco3
                kvalue='kf',  # for inelastic LPA should be "kf", for elastic LPA can be "ki"
                # for kf=1.55+befilter
                flipcurrent=[0.083, 0.38],
@@ -92,8 +92,9 @@ for i, devname in enumerate(device_names):
                                            tangodevice=tango_base + f'kepco/current{i + 1}',
                                            fmtstr='%.3f',
                                            )
-    devices[f'{devname}_voltage'] = device('nicos.devices.entangle.Sensor',
+    devices[f'{devname}_voltage'] = device('nicos.devices.generic.ReadonlyParamDevice',
                                            description=f'{devname}, kepco power supply {i + 1} voltage',
-                                           tangodevice=tango_base + f'kepco/voltage{i + 1}',
+                                           device=f'{devname}_current',
+                                           parameter='voltage',
                                            fmtstr='%.3f',
                                            )
