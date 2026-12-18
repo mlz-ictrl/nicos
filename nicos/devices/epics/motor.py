@@ -34,6 +34,7 @@ from nicos.core.params import anytype, floatrange, limits
 from nicos.devices.abstract import CanReference, Motor
 from nicos.devices.epics import EpicsAnalogMoveable
 from nicos.devices.epics.status import SEVERITY_TO_STATUS
+from nicos.utils import loggers
 
 # Type of the last issued move command known to NICOS - used in doStatus to
 # return the correct status message in case the motor is moving
@@ -509,7 +510,7 @@ class EpicsMotor(CanReference, HasOffset, CanDisable, EpicsAnalogMoveable, Motor
         start_time = time.time()
         while time.time() < start_time + self.startdelay:
             if self._get_pv('moving') == 1:
-                # Reenable logging
+                # Re-enable logging
                 self.suspend_errors = True
                 return
             session.delay(self._base_loop_delay)
@@ -528,7 +529,7 @@ class EpicsMotor(CanReference, HasOffset, CanDisable, EpicsAnalogMoveable, Motor
                                    f'{start_time:.3f}, did not start in '
                                    f'{self.startdelay:.3f} seconds')
         finally:
-            # Reenable logging
+            # Re-enable logging
             self.suspend_errors = True
 
     def doReadTarget(self):
@@ -715,10 +716,28 @@ class EpicsMotor(CanReference, HasOffset, CanDisable, EpicsAnalogMoveable, Motor
         # reference run
         if self.valid_pos_after_reference:
             pos = self.read(0)
+
+            # Temporarily set the userlimits to the abslimits so the motor can
+            # be moved within the absolute limits even if the userlimits are
+            # smaller (otherwise, maw would fail, stating that the motor cannot
+            # be moved outside the userlimits). The loglevel is temporarily
+            # adjusted because otherwise a warning will be logged (the motor
+            # is outside the abslimits and since the userlimits become the
+            # abslimits, it is also outside the new userlimits).
+            old_limits = self.userlimits
+            self.log.setLevel(loggers.ERROR)
+            self.userlimits = self.abslimits
+            self.log.setLevel(loggers.WARNING)
+
             if pos < self.absmin - self.offset:
                 self.maw(self.absmin - self.offset + self.position_deadband)
             elif pos > self.absmax - self.offset:
                 self.maw(self.absmax - self.offset - self.position_deadband)
+
+            # Revert the userlimits changes, again without logging a warning.
+            self.log.setLevel(loggers.ERROR)
+            self.userlimits = old_limits
+            self.log.setLevel(loggers.WARNING)
 
     def doReset(self):
         if self.reseterrorpv:

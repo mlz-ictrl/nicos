@@ -45,6 +45,7 @@ from nicos.devices.epics.status import EPICS_TIMEOUT_MSG
 from nicos.devices.generic.detector import ActiveChannel, \
     CounterChannelMixin, Detector, PassiveChannel, TimerChannelMixin
 
+MAX_COUNT_RATE = 2147483647
 
 class DAQEpicsDevice(EpicsDevice):
     """
@@ -348,7 +349,7 @@ class DAQPreset(DAQEpicsDevice, ActiveChannel):
                   ),
         'hardware_count':
             Param('Internal: in-hardware count preset',
-                  type=none_or(nonzero(intrange(0, 2147483647))),
+                  type=none_or(nonzero(intrange(0, MAX_COUNT_RATE))),
                   default=1000,
                   mandatory=False,
                   settable=True,
@@ -842,7 +843,7 @@ class DAQMinThreshold(DAQEpicsDevice, HasLimits, Moveable):
     parameter_overrides = {
         'fmtstr': Override(userparam=False, default='%d'),
         'target': Override(volatile=True),
-        'abslimits': Override(mandatory=False, volatile=True),
+        'abslimits': Override(mandatory=False, volatile=True, default=(0, MAX_COUNT_RATE)),
         'description': Override(mandatory=False, internal=True, prefercache=False,
                                 default='Low Rate Threshold'),
     }
@@ -871,7 +872,7 @@ class DAQMinThreshold(DAQEpicsDevice, HasLimits, Moveable):
         DAQEpicsDevice.doPreinit(self, mode)
 
         if mode == SIMULATION:
-            self.valuetype = nonzero(intrange(0, 2147483647))
+            self.valuetype = nonzero(intrange(0, MAX_COUNT_RATE))
         else:
             absmin, absmax = self._get_limits('writepv')
             self.valuetype = intrange(absmin, absmax)

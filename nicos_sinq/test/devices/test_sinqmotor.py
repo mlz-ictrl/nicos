@@ -46,7 +46,7 @@ class FakeSinqMotor(FakeEpicsMotor, SinqMotor):
         self.values['can_disable'] = 1
         self.values['encoder_type'] = 'incremental'
         self.values['fixifnothomed'] = 0
-        self.values['reference_warning'] = False
+        self.values['enable_reference_warning'] = False
         self.inputlimits = self.doReadAbslimits()
         self.delta_limits = (0, 0)
 
@@ -170,7 +170,7 @@ class DefTestSinqMotor(DefTest):
         motor.values['fixifnothomed'] = 0
         stat = motor.status()
         assert motor.encoder_type == 'incremental'
-        assert not motor.reference_warning
+        assert not motor.enable_reference_warning
         assert stat[0] == status.OK
         assert not stat[1]
 
@@ -192,16 +192,19 @@ class DefTestSinqMotor(DefTest):
         assert motor._get_pv('status') == 2
         assert motor._has_been_homed() == 0
 
-        motor.reference_warning = True
+        motor.enable_reference_warning = True
         assert motor.status(0) == (status.OK, 'Motor needs to be referenced.')
 
         motor.values['status'] = int('0100000010000010', 2) # Motor is not referenced
         assert motor._get_pv('status') == 16514
 
-        motor.reference_warning = False
+        motor.enable_reference_warning = False
         assert motor.status(0) == (status.OK, 'at reference position')
 
         assert motor._has_been_homed() == 1
+        assert motor.status(0) == (status.OK, 'at reference position')
+
+        motor.enable_reference_warning = False
         assert motor.status(0) == (status.OK, 'at reference position')
 
         motor.values['status'] = int('0100000010000000', 2) # Motor is not referenced
@@ -235,11 +238,12 @@ class DefTestSinqMotor(DefTest):
         assert stat[0] == status.OK
         assert stat[1] == SinqMotor._default_errormsg
 
-        motor.values['errormsgpv'] = "Some error"
+        motor.values['errormsgpv'] = 'Some error'
 
         stat = motor.status()
         assert stat[0] == status.ERROR
-        assert stat[1] == "Some error"
+        assert stat[1] == 'Some error'
+
 
 class TestSinqmotor1(DefTestSinqMotor):
 

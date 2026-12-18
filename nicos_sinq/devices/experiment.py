@@ -38,10 +38,35 @@ from nicos.utils import readFile, writeFile
 
 SERVICE_EXP = 'Service'
 
-class Experiment(CoreExperiment):
+class SicsDataManager(DataManager):
+    """
+    A SINQ special DataManager which handles the SICS file
+    numbering scheme
+    """
+
+    _pointcounter = 1
+
+    def incrementCounters(self, countertype):
+        result = []
+        exp = session.experiment
+        if countertype == 'scan':
+            val = exp.sicscounter + 1
+            exp.updateSicsCounterFile(val)
+            result.append((countertype, val))
+            result.append(('counter', val))
+            self._pointcounter = 1
+        elif countertype == 'point':
+            result.append((countertype, self._pointcounter))
+            result.append(('counter', self._pointcounter))
+            self._pointcounter += 1
+        return result
+
+
+class SinqExperiment(CoreExperiment):
     """Base experiment for SINQ
 
     Compared to `CoreExperiment`, this class adds the following features:
+    - SINQ specific numbering schema. (originating Sics)
     - If a proposal ID is given, the "Query DB" button reads experiment metadata
     from DUO and populates the corresponding fields of the "Experiment" class.
     - If no proposal ID is given, the "Query DB" button reads the last proposal
@@ -76,6 +101,37 @@ class Experiment(CoreExperiment):
             'environment devices to be added if present',
             type=list, settable=True, userparam=False, default=[])
     }
+
+    datamanager_class = SicsDataManager
+
+    @property
+    def sicscounterfile(self):
+        return path.join(self.dataroot, 'data', time.strftime('%Y'),
+                         'DataNumber')
+
+    def updateSicsCounterFile(self, value):
+        """Update the counter file."""
+        counterpath = self.sicscounterfile
+        if not path.isdir(path.dirname(counterpath)):
+            os.makedirs(path.dirname(counterpath))
+        lines = ['%3s\n' % value]
+        lines.append('NEVER, EVER modify or delete this file\n')
+        lines.append("You'll risk eternal damnation and a reincarnation "
+                     'as a cockroach!')
+        writeFile(counterpath, lines)
+
+    @property
+    def sicscounter(self):
+        try:
+            lines = readFile(self.sicscounterfile)
+        except OSError:
+            self.updateSicsCounterFile(0)
+            return 0
+        if lines:
+            return int(lines[0].strip())
+
+        # the counter is not yet in the file
+        return 0
 
     def proposalpath_of(self, proposal):
         if self.proposalpath:
@@ -374,66 +430,6 @@ class Experiment(CoreExperiment):
         # a list of dictionaries where each dictionary represents a proposal
         kwds.update(propinfo)
         return [ kwds ]
-
-class SicsDataManager(DataManager):
-    """
-    A SINQ special DataManager which handles the SICS file
-    numbering scheme
-    """
-
-    _pointcounter = 1
-
-    def incrementCounters(self, countertype):
-        result = []
-        exp = session.experiment
-        if countertype == 'scan':
-            val = exp.sicscounter + 1
-            exp.updateSicsCounterFile(val)
-            result.append((countertype, val))
-            result.append(('counter', val))
-            self._pointcounter = 1
-        elif countertype == 'point':
-            result.append((countertype, self._pointcounter))
-            result.append(('counter', self._pointcounter))
-            self._pointcounter += 1
-        return result
-
-
-class SinqExperiment(Experiment):
-    """Legacy SINQ experiment, with number schema from Sics.
-    """
-
-    datamanager_class = SicsDataManager
-
-    @property
-    def sicscounterfile(self):
-        return path.join(self.dataroot, 'data', time.strftime('%Y'),
-                         'DataNumber')
-
-    def updateSicsCounterFile(self, value):
-        """Update the counter file."""
-        counterpath = self.sicscounterfile
-        if not path.isdir(path.dirname(counterpath)):
-            os.makedirs(path.dirname(counterpath))
-        lines = ['%3s\n' % value]
-        lines.append('NEVER, EVER modify or delete this file\n')
-        lines.append("You'll risk eternal damnation and a reincarnation "
-                     'as a cockroach!')
-        writeFile(counterpath, lines)
-
-    @property
-    def sicscounter(self):
-        try:
-            lines = readFile(self.sicscounterfile)
-        except OSError:
-            self.updateSicsCounterFile(0)
-            return 0
-        if lines:
-            return int(lines[0].strip())
-
-        # the counter is not yet in the file
-        return 0
-
 
 
 class TomoSinqExperiment(SinqExperiment):

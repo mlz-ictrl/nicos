@@ -47,3 +47,11 @@ def test_simulated_setup(session):
     _ = session.getDevice('monitor8')
     _ = session.getDevice('monitor9')
     _ = session.getDevice('monitor10')
+
+def test_move_threshold_simulation(session):
+    # The purpose of this test is to check if the threshold can be moved
+    # in simulation mode
+    session._mode = SIMULATION
+    threshold = session.getDevice('Threshold')
+    threshold.move(1000)
+    assert threshold.read() == 1000

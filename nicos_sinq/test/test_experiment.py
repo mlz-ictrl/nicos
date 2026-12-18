@@ -32,7 +32,7 @@ session_setup = 'experiment'
 prop1 =  {'beamline': 'TEST', 'proposal': '20265353', 'title': 'calibration', 'firstname': 'Peter', 'lastname': 'Mueller', 'email': 'peter.mueller@web.test', 'account': 'pmueller', 'affiliation': {'id': 19301, 'name': 'Paul Scherrer Institute PSI', 'department': 'Lab. for Neutron Scattering and Imaging (LNS)', 'country': 'Switzerland', 'address': ['Forschungsstrasse 111', '5232 Villigen PSI']}, 'pi_firstname': 'Peter', 'pi_lastname': 'Mueller', 'pi_email': 'peter.muellerr@psi.ch', 'pi_account': 'pmueller', 'pi_affiliation': {'id': 19301, 'name': 'Paul Scherrer Institute PSI', 'department': 'Lab. for Neutron Scattering and Imaging (LNS)', 'country': 'Switzerland', 'address': ['Forschungsstrasse 111', '5232 Villigen PSI']}, 'eaccount': '', 'pgroup': 'p217347', 'abstract': '', 'schedule': [{'id': 2228364, 'start': '04/03/2026', 'end': '05/03/2026'}], 'proposal_submitted': '09/02/2026', 'proposal_expire': '21/02/2026', 'proposal_status': 'Finished', 'delta_last_schedule': 1, 'mainproposal': '', 'proposal_type': 'Instrument Development', 'authors': [{'relations': ['pi', 'proposer'], 'author': {'userid': 4570, 'title': 'Dr.', 'firstname': 'Peter', 'lastname': 'Mueller', 'phone': '+41-xxxxxxxxxx', 'email': 'peter.mueller@psi.ch', 'umbrella': False, 'affilation': {'id': 19301, 'name': 'Paul Scherrer Institute PSI', 'department': 'Lab. for Neutron Scattering and Imaging (LNS)', 'country': 'Switzerland', 'address': ['Forschungsstrasse 111', '5232 Villigen PSI']}, 'adaccount': {'username': 'pmueller', 'status': 'Active', 'expire': '1601-01-01'}}}]}
 
 propprop = {
-   "beamline": "TEST-Legacy",
+   "beamline": "TEST",
    "proposal": "20260338",
    "type": "Proprietary"
 }
