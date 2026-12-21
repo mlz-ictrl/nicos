@@ -27,8 +27,8 @@ import time
 import numpy
 
 from nicos.core import INTERRUPTED, SIMULATION, ArrayDesc, AutoDevice, \
-    Device, HardwareError, NicosError, Override, Param, none_or, oneof, \
-    status, tangodev, tupleof
+    Device, HardwareError, NicosError, Override, Param, floatrange, none_or, \
+    nonzero, oneof, status, tangodev, tupleof
 from nicos.devices.generic.detector import ActiveChannel, ImageChannelMixin, \
     PassiveChannel, TimerChannelMixin
 from nicos.devices.tango import PyTangoDevice, PyTangoMixin
@@ -146,6 +146,11 @@ class GenericLimaCCD(PyTangoDevice, ImageChannelMixin, PassiveChannel):
                                                      'auto')),
                                   settable=True, default='auto', volatile=True,
                                   category='general'),
+        'pixel_size': Param('Size of a single pixel (in mm)',
+                            type=tupleof(nonzero(floatrange(0)),
+                                         nonzero(floatrange(0))),
+                            volatile=True, settable=False, unit='mm',
+                            category='instrument'),
         '_starttime':   Param('Cached counting start time',
                               type=float, default=0, settable=False,
                               internal=True),
@@ -348,6 +353,10 @@ class GenericLimaCCD(PyTangoDevice, ImageChannelMixin, PassiveChannel):
         img_data = numpy.frombuffer(img_data_str, dt, offset=headersize)
         img_data = numpy.reshape(img_data, self.size[::-1])
         return img_data
+
+    def doReadPixel_Size(self):
+        # Convert from "m" in LImA to "mm" here
+        return self._dev.camera_pixelsize * 1000
 
     def _initOptionalComponents(self):
         try:
