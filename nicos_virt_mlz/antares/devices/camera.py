@@ -28,8 +28,8 @@ import time
 import numpy as np
 from PIL import Image
 
-from nicos.core.params import ArrayDesc, Override, Param, intrange, none_or, \
-    oneof, tupleof
+from nicos.core.params import ArrayDesc, Override, Param, floatrange, \
+    intrange, none_or, nonzero, oneof, tupleof
 from nicos.devices.generic import VirtualImage
 from nicos.utils import createThread
 from nicos.utils.timer import Timer
@@ -74,6 +74,12 @@ class Camera(VirtualImage):
         'hwsize': Param('Full detector size',
                         type=tupleof(intrange(1, 10240), intrange(1, 10240)),
                         userparam=False, settable=False, category='general'),
+        'pixel_size': Param('Size of a single pixel (in mm)',
+                            type=tupleof(nonzero(floatrange(0)),
+                                         nonzero(floatrange(0))),
+                            volatile=False, settable=False,
+                            default=(0.035, 0.035), unit='mm',
+                            category='instrument'),
     }
 
     parameter_overrides = {
